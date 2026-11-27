@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אור התבונה</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#16204a">
+<meta name="description" content="אפליקציית הכנה למבחן בהיסטוריה: הנאורות וצרפת ערב המהפכה">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="אור התבונה">
+<script>window.__PWA=true</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Suez+One&family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: app shell. Phone = top bar + scrolling screen + bottom tab bar. Desktop (>=900px) = side rail on the right + centered 760px column.
+   Concept: "the light of reason" — the night-indigo shell is lit by candle-gold as the student learns. Gold is used only for progress/light. */
+:root{
+  --night:#16204a; --night-2:#22306a; --gold:#f2b134; --gold-ink:#7a4f00; --gold-soft:#fff3d4;
+  --paper:#f1f3f9; --card:#ffffff; --ink:#141a33; --muted:#5a6286; --line:#e0e4f0; --chip:#e8ebf6;
+  --ok:#11845a; --ok-soft:#ddf5ea; --bad:#c81e3a; --bad-soft:#fde6ea; --focus:#f2b134;
+  --on-night:#f4f5fb; --on-night-muted:#b9c0e0;
+  --display:"Suez One","Frank Ruhl Libre",serif;
+  --body:"Rubik","Segoe UI","Arial Hebrew",Arial,sans-serif;
+  --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(22,32,74,.06),0 6px 20px rgba(22,32,74,.07);
+  --tabbar:68px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --night:#0a0f24; --night-2:#18214a; --gold:#f7c04f; --gold-ink:#f7c04f; --gold-soft:#3a2f12;
+  --paper:#0e1328; --card:#171e3b; --ink:#eceff9; --muted:#9ea6cb; --line:#273058; --chip:#222b52;
+  --ok:#45d39c; --ok-soft:#14372b; --bad:#ff7088; --bad-soft:#3e1a24; --on-night:#f4f5fb; --on-night-muted:#a9b1d6;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --night:#0a0f24; --night-2:#18214a; --gold:#f7c04f; --gold-ink:#f7c04f; --gold-soft:#3a2f12;
+  --paper:#0e1328; --card:#171e3b; --ink:#eceff9; --muted:#9ea6cb; --line:#273058; --chip:#222b52;
+  --ok:#45d39c; --ok-soft:#14372b; --bad:#ff7088; --bad-soft:#3e1a24; --on-night:#f4f5fb; --on-night-muted:#a9b1d6;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark }
+
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--body);overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+.disp{font-family:var(--display);font-weight:400;letter-spacing:.005em}
+
+/* ---------- shell ---------- */
+#app{min-height:100%;display:flex}
+.rail{display:none}
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.screen{flex:1;padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 24px)}
+.inner{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.screen.enter{animation:enter .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.screen.enter.back{animation-name:enterBack}
+@keyframes enterBack{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+
+/* top bars */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
+.topbar.scrolled{border-bottom-color:var(--line)}
+.topbar .inner{display:flex;align-items:center;gap:8px;min-height:58px}
+.topbar h1{font-size:1.15rem;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--ink)}
+.iconbtn:hover{background:var(--chip)}
+.bigtitle{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:6px}
+.bigtitle h1{font-family:var(--display);font-weight:400;font-size:2rem}
+.bigtitle p{margin:.2rem 0 0;color:var(--muted)}
+
+/* tab bar */
+.tabbar{position:fixed;inset:auto 0 0 0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar .row{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto;height:var(--tabbar)}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.78rem;font-weight:500;color:var(--muted);position:relative}
+.tab .pill{width:58px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .2s}
+.tab[aria-current="page"]{color:var(--ink);font-weight:700}
+.tab[aria-current="page"] .pill{background:var(--gold-soft);color:var(--gold-ink)}
+
+@media (min-width:900px){
+  .tabbar{display:none}
+  .rail{display:flex;flex-direction:column;gap:6px;width:236px;flex:0 0 236px;position:sticky;top:0;height:100vh;padding:24px 14px;background:var(--night);color:var(--on-night)}
+  .rail .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px}
+  .rail .brand b{font-family:var(--display);font-weight:400;font-size:1.35rem}
+  .rail .tab{flex-direction:row;justify-content:flex-start;gap:12px;font-size:1rem;color:var(--on-night-muted);padding:10px 12px;border-radius:14px}
+  .rail .tab .pill{width:auto;height:auto;background:none!important;color:inherit}
+  .rail .tab:hover{background:var(--night-2);color:var(--on-night)}
+  .rail .tab[aria-current="page"]{background:var(--night-2);color:var(--gold)}
+  .rail .foot{margin-top:auto;font-size:.82rem;color:var(--on-night-muted);padding:0 10px}
+  .screen{padding-bottom:48px}
+}
+
+/* ---------- components ---------- */
+.stack{display:grid;gap:14px}
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:18px;min-width:0}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 2px}
+.section-h h2{font-size:1.1rem;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;border:0;font-weight:700;font-size:1rem;background:var(--night);color:var(--on-night);transition:transform .12s,filter .15s}
+:root[data-theme="dark"] .btn:not(.ghost):not(.gold):not(.good):not(.bad){background:var(--chip)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn:not(.ghost):not(.gold):not(.good):not(.bad){background:var(--chip)} }
+.btn:active{transform:scale(.97)}
+.btn:hover{filter:brightness(1.08)}
+.btn.gold{background:var(--gold);color:#2a1d00}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.good{background:var(--ok);color:#fff} .btn.bad{background:var(--bad);color:#fff}
+.btn.block{width:100%}
+.btn.sm{min-height:40px;padding:0 16px;font-size:.92rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow>.btn{flex:1 1 140px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--chip);font-size:.85rem;font-weight:600;color:var(--ink)}
+.chip svg.i{width:16px;height:16px}
+.field{display:grid;gap:6px;font-weight:600}
+.field input,.field select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;font-weight:400;width:100%}
+textarea{resize:vertical;line-height:1.6;min-height:120px}
+.field input:focus,.field select:focus,textarea:focus{border-color:var(--night-2);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}
+.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.bar>span{display:block;height:100%;width:var(--w,0%);background:var(--gold);border-radius:4px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:4px;gap:4px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1 0 auto;border:0;background:none;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+
+/* ---------- home ---------- */
+.hero{background:radial-gradient(120% 90% at 50% 0%,var(--night-2) 0%,var(--night) 70%);color:var(--on-night);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:26px;border-radius:0 0 30px 30px}
+.hero .topline{display:flex;justify-content:space-between;align-items:center;min-height:50px}
+.hero .hello{font-size:1rem;color:var(--on-night-muted)}
+.hero .hello b{color:var(--on-night);font-weight:600}
+.hero .iconbtn{color:var(--on-night)} .hero .iconbtn:hover{background:var(--night-2)}
+.lightbox{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:8px}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{stroke:rgba(255,255,255,.12)}
+.ring .glow{stroke:var(--gold);filter:url(#glow);transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring .label{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .label b{font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1;color:var(--gold)}
+.ring .label small{display:block;font-size:.72rem;color:var(--on-night-muted);margin-top:4px}
+.lightbox h2{font-family:var(--display);font-weight:400;font-size:1.55rem;line-height:1.2}
+.lightbox p{margin:.35rem 0 0;color:var(--on-night-muted);font-size:.93rem}
+.herochips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herochips .chip{background:rgba(255,255,255,.1);color:var(--on-night)}
+.herochips .chip.hot{background:var(--gold);color:#2a1d00}
+.continue{display:flex;gap:14px;align-items:center;text-align:right;width:100%;border:0;font:inherit;color:inherit}
+.continue .badge{width:52px;height:52px;border-radius:16px;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center;flex:0 0 auto;font-family:var(--display);font-size:1.4rem}
+.continue .t{flex:1;min-width:0}
+.continue .t small{color:var(--muted);display:block}
+.continue .t b{display:block;font-size:1.05rem}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:right;border:0;background:var(--card);box-shadow:var(--shadow);border-radius:var(--r-lg);padding:16px;min-height:132px;transition:transform .15s}
+.mode:active{transform:scale(.98)}
+.mode .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--chip);color:var(--night-2)}
+:root[data-theme="dark"] .mode .ico{color:var(--gold)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mode .ico{color:var(--gold)} }
+.mode b{font-size:1.02rem}
+.mode small{color:var(--muted);font-size:.83rem;line-height:1.4}
+
+/* ---------- topics path ---------- */
+.path{position:relative;display:grid;gap:12px;padding-inline-start:0}
+.node{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;text-align:right;border:0;background:var(--card);box-shadow:var(--shadow);border-radius:var(--r-md);padding:14px;width:100%}
+.node .dot{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:1.25rem;background:var(--chip);color:var(--muted);position:relative}
+.node.done .dot{background:var(--gold);color:#2a1d00;box-shadow:0 0 0 5px var(--gold-soft),0 0 18px color-mix(in srgb,var(--gold) 55%,transparent)}
+.node .t b{display:block;font-weight:600;line-height:1.35}
+.node .t small{color:var(--muted)}
+.node .mini{width:64px}
+.node .flag{font-size:.72rem;font-weight:700;color:var(--bad);display:block}
+
+/* topic detail */
+.prose{line-height:1.75;font-size:1.02rem}
+.prose>:first-child{margin-top:0}
+.prose p{margin:.7em 0}
+.prose ul,.prose ol{padding-inline-start:1.25rem;margin:.5em 0}
+.prose li{margin:.3em 0}
+.prose h4{margin:1.4em 0 .4em;font-size:1.05rem;color:var(--ink);display:flex;align-items:center;gap:8px}
+.prose h4::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+.prose b{font-weight:700}
+.prose dl{display:grid;gap:10px;margin:.6em 0}
+.prose dt{font-weight:700;color:var(--night-2)}
+:root[data-theme="dark"] .prose dt{color:var(--gold)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .prose dt{color:var(--gold)} }
+.prose dd{margin:0;padding:10px 12px;background:var(--paper);border-radius:var(--r-sm)}
+.prose .quote{font-family:var(--display);font-size:1.4rem;line-height:1.35;text-align:center;padding:18px 16px;margin:1em 0;border-radius:var(--r-md);background:var(--night);color:var(--gold)}
+.prose .key{background:var(--gold-soft);border-radius:var(--r-md);padding:14px 16px;margin:1em 0}
+.prose .extra{background:var(--bad-soft);border-radius:var(--r-md);padding:12px 16px}
+.tablewrap{overflow-x:auto;margin:.8em 0;border-radius:var(--r-sm);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:10px 12px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--chip);font-weight:700;white-space:nowrap}
+tbody th{font-weight:700;white-space:nowrap}
+tr:last-child>*{border-bottom:0}
+.estates td,.estates th{min-width:120px}
+.learnedbar{position:sticky;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 10px);z-index:5;display:flex;gap:10px;align-items:center;background:var(--card);box-shadow:0 10px 30px rgba(22,32,74,.18);border-radius:999px;padding:6px 6px 6px 8px;margin-top:16px}
+@media (min-width:900px){.learnedbar{bottom:16px}}
+.toggle{display:flex;align-items:center;gap:10px;border:0;background:none;font-weight:600;padding:6px 10px;flex:1;text-align:right}
+.toggle .box{width:28px;height:28px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;transition:all .2s;flex:0 0 auto}
+.toggle[aria-pressed="true"] .box{background:var(--gold);border-color:var(--gold);color:#2a1d00}
+.toggle .box svg{width:18px;height:18px;opacity:0}
+.toggle[aria-pressed="true"] .box svg{opacity:1}
+
+/* ---------- flashcards ---------- */
+.deckmeta{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;color:var(--muted);font-size:.9rem}
+.flash{position:relative;height:min(52vh,360px);perspective:1400px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.flash .inner3d{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flash.flipped .inner3d{transform:rotateY(180deg)}
+.flash .face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;box-shadow:var(--shadow)}
+.flash .front{background:var(--card)}
+.flash .front .q{font-family:var(--display);font-size:clamp(1.3rem,4.6vw,1.75rem);line-height:1.35}
+.flash .back{background:var(--night);color:var(--on-night);transform:rotateY(180deg);font-size:clamp(1.05rem,3.8vw,1.25rem);font-weight:500;line-height:1.55}
+.flash .tag{position:absolute;top:16px;inset-inline-start:18px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.flash .back .tag{color:var(--on-night-muted)}
+.flash .tap{position:absolute;bottom:16px;font-size:.8rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.flash .tap svg{width:16px;height:16px}
+.flash .stamp{position:absolute;top:22px;padding:6px 14px;border-radius:10px;font-weight:700;font-size:1.05rem;opacity:0;border:3px solid currentColor;transform:rotate(-8deg)}
+.flash .stamp.yes{inset-inline-start:22px;color:var(--ok)}
+.flash .stamp.no{inset-inline-end:22px;color:var(--bad);transform:rotate(8deg)}
+.flash .drag{position:absolute;inset:0;transition:transform .25s}
+.flash.dragging .drag{transition:none}
+.swipehint{text-align:center;color:var(--muted);font-size:.85rem;margin:10px 0 0}
+
+/* ---------- quiz ---------- */
+.qhead{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.qhead .bar{flex:1;height:12px;border-radius:6px}
+.streak{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--gold-ink);font-size:.95rem}
+.streak svg{width:20px;height:20px;color:var(--gold)}
+.qtext{font-family:var(--display);font-size:clamp(1.35rem,4.8vw,1.7rem);line-height:1.35;margin:4px 2px 18px}
+.qtopic{font-size:.85rem;color:var(--muted);font-weight:600}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:right;min-height:60px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:var(--r-md);padding:12px 14px;font-weight:500;font-size:1.02rem;line-height:1.45;transition:transform .1s,border-color .15s,background .15s}
+.opt:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.opt:hover:not(:disabled){border-color:color-mix(in srgb,var(--night-2) 45%,var(--line))}
+.opt .k{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.9rem;color:var(--muted);flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)} .opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.opt.wrong{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fbsheet{position:fixed;inset:auto 0 0 0;z-index:40;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-radius:24px 24px 0 0;animation:up .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 30px rgba(0,0,0,.15)}
+.fbsheet .in{max-width:760px;margin:0 auto;display:grid;gap:12px}
+.fbsheet.good{background:var(--ok-soft)} .fbsheet.bad{background:var(--bad-soft)}
+.fbsheet h3{display:flex;align-items:center;gap:8px;font-size:1.25rem}
+.fbsheet.good h3{color:var(--ok)} .fbsheet.bad h3{color:var(--bad)}
+.fbsheet p{margin:0}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@media (min-width:900px){.fbsheet{inset-inline-start:236px}}
+
+/* results */
+.result{text-align:center;padding:28px 18px}
+.result .score{font-family:var(--display);font-size:4.4rem;line-height:1;color:var(--gold-ink)}
+.result .stars{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.result .stars svg{width:34px;height:34px;color:var(--chip);fill:currentColor;stroke:none}
+.result .stars svg.on{color:var(--gold)}
+.review{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.review li{background:var(--paper);border-radius:var(--r-sm);padding:12px 14px}
+.review .ans{color:var(--ok);font-weight:600;display:flex;gap:6px;align-items:flex-start;margin-top:4px}
+.review .ans svg{width:18px;height:18px;margin-top:3px}
+
+/* ---------- match ---------- */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:grid;gap:10px;align-content:start;min-width:0}
+.tile{min-height:64px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:var(--r-md);padding:10px;font-weight:600;font-size:.95rem;line-height:1.35;transition:all .15s}
+.tile.a{font-family:var(--display);font-weight:400;font-size:1.05rem}
+.tile.sel{border-color:var(--gold);background:var(--gold-soft)}
+.tile.ok{border-color:var(--ok);background:var(--ok-soft);opacity:.55;transform:scale(.97)}
+.tile.no{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+
+/* ---------- open ---------- */
+.oq summary{list-style:none;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.oq summary::-webkit-details-marker{display:none}
+.oq summary .n{width:34px;height:34px;border-radius:11px;background:var(--chip);display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:0 0 auto}
+.oq.done summary .n{background:var(--gold);color:#2a1d00}
+.oq summary b{flex:1;font-weight:600;line-height:1.45}
+.oq summary .chev{transition:transform .2s;color:var(--muted)}
+.oq[open] summary .chev{transform:rotate(180deg)}
+.oq .body{display:grid;gap:12px;margin-top:14px}
+.points{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:right;border:1.5px solid var(--line);background:var(--card);border-radius:var(--r-sm);padding:10px 12px;font-weight:400;line-height:1.45}
+.pt .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+.pt .box svg{width:16px;height:16px;opacity:0}
+.pt[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.pt[aria-pressed="true"] .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.pt[aria-pressed="true"] .box svg{opacity:1}
+.model{background:var(--paper);border-radius:var(--r-md);padding:14px 16px;line-height:1.7}
+.model h4{margin:0 0 6px;font-size:.95rem}
+
+/* ---------- exam ---------- */
+.examhead{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:15;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--night);color:var(--on-night);border-radius:var(--r-md);padding:10px 16px;font-weight:600;margin-bottom:12px}
+.examhead .clock{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:1.25rem;color:var(--gold)}
+.examhead .clock.low{color:#ff8a9c}
+.emc{display:grid;gap:8px}
+.emc .q{font-weight:700;line-height:1.5}
+.radio{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r-sm);border:1.5px solid var(--line);cursor:pointer;line-height:1.45}
+.radio input{margin-top:4px;accent-color:var(--night-2);width:18px;height:18px;flex:0 0 auto}
+.radio:has(input:checked){border-color:var(--night-2);background:var(--chip)}
+.radio.right{border-color:var(--ok);background:var(--ok-soft)} .radio.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.efb{font-size:.9rem;color:var(--muted)}
+.efb b.good{color:var(--ok)} .efb b.bad{color:var(--bad)}
+
+/* ---------- sheet / toast / onboarding ---------- */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(10,15,36,.5);animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:51;background:var(--card);border-radius:26px 26px 0 0;max-height:88vh;overflow:auto;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet .in{max-width:560px;margin:0 auto;display:grid;gap:16px}
+.sheet h2{font-size:1.3rem}
+@media (min-width:900px){.sheet{inset:50% auto auto 50%;transform:translate(-50%,-50%);border-radius:26px;width:min(560px,92vw);animation:fade .2s}}
+.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 14px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-weight:600;font-size:.92rem;animation:up .25s;max-width:calc(100vw - 32px)}
+.onboard{position:fixed;inset:0;z-index:70;background:radial-gradient(120% 80% at 50% 20%,var(--night-2),var(--night) 70%);color:var(--on-night);display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));overflow:auto}
+.onboard .in{max-width:420px;width:100%;display:grid;gap:18px;text-align:center}
+.onboard .logo{margin:0 auto;width:96px;height:96px}
+.onboard h1{font-family:var(--display);font-weight:400;font-size:2.4rem;color:var(--gold)}
+.onboard p{margin:0;color:var(--on-night-muted);line-height:1.6}
+.onboard input{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);color:var(--on-night);border-radius:14px;padding:14px;text-align:center;font-size:1.1rem}
+.onboard input::placeholder{color:var(--on-night-muted)}
+.onboard .skip{background:none;border:0;color:var(--on-night-muted);text-decoration:underline;font-size:.95rem;padding:8px}
+.flame-anim{transform-origin:50% 90%;animation:flicker 2.4s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.04,.97) rotate(-1.5deg)}60%{transform:scale(.97,1.03) rotate(1.2deg)}}
+canvas.confetti{position:fixed;inset:0;z-index:80;pointer-events:none}
+.empty{text-align:center;padding:36px 16px;display:grid;gap:10px;justify-items:center}
+.empty .ico{width:64px;height:64px;border-radius:20px;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center}
+.list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+
+@media (max-width:340px){ .modes{grid-template-columns:1fr} .lightbox{grid-template-columns:1fr;justify-items:center;text-align:center} }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+</svg>
+<div id="app">
+  <nav class="rail" aria-label="ניווט ראשי">
+    <div class="brand"><span id="rail-logo"></span><b>אור התבונה</b></div>
+    <div id="rail-tabs" style="display:grid;gap:4px"></div>
+    <p class="foot">הכנה למבחן השכבתי בהיסטוריה, 29.11</p>
+  </nav>
+  <div class="stage"><main id="screen" class="screen"></main></div>
+</div>
+<nav class="tabbar" aria-label="ניווט ראשי"><div class="row" id="tabs"></div></nav>
+<script>
+// ===== תוכן הלימוד — נבנה מתוך דף החזרה, הסיכומים והלוח בכיתה =====
+const DATA = {
+topics: [
+{ id:"enl", short:"הנאורות", title:"הנאורות ורעיונותיה", pages:"עמ' 21–33",
+  body:`
+<p><b>מהי נאורות?</b> תנועה רעיונית (אינטלקטואלית) באירופה של <b>המאה ה-18</b>, שנקראת גם <b>״עידן התבונה״</b>. הנאורים טענו שהאדם צריך להשתמש ב<b>תבונה</b> (שכל והיגיון) כדי להבין את העולם, לבקר את הסדר הקיים ולשפר את החברה.</p>
+<p><b>מי הם הנאורים?</b> הוגי דעות, פילוסופים, סופרים ומדענים: <b>קאנט, רוסו, לוק, וולטר ומונטסקייה</b>. (ג׳ון לוק פעל קצת קודם, בסוף המאה ה-17, ונחשב ל<b>מבשר</b> הנאורות.)</p>
+<p><b>איפה ומתי?</b> בעיקר במאה ה-18 במערב אירופה, ובמרכזה <b>צרפת (פריז)</b>, וגם באנגליה ובגרמניה. הרעיונות הופצו בספרים, בעיתונים, באנציקלופדיה, בסלונים ובבתי קפה.</p>
+<h4>עקרונות הנאורות</h4>
+<ul>
+<li><b>תבונה</b> – השכל הוא הכלי להבנת העולם.</li>
+<li><b>ביקורתיות וספק</b> – לא מקבלים דבר רק כי בעל סמכות (מלך, כנסייה) אמר אותו.</li>
+<li><b>קדמה</b> – אפשר לשפר את האדם ואת החברה.</li>
+<li><b>זכויות טבעיות וחירות</b> – לכל אדם זכויות מעצם היותו אדם.</li>
+<li><b>סובלנות</b> – כלפי דעות ואמונות שונות.</li>
+<li><b>הגבלת השלטון</b> – השלטון לא יכול להיות מוחלט.</li>
+</ul>
+<h4>אדם נאור – האדם האידיאלי לפי הנאורים</h4>
+<p>חושב <b>באופן עצמאי</b>, משתמש בתבונה, <b>שואל שאלות ומטיל ספק</b>, ביקורתי כלפי סמכות, <b>סובלני</b>, משכיל ומאמין בקדמה, ויודע להסתדר בכוחות עצמו.</p>
+<h4>שני ספרים מהלוח</h4>
+<p><b>״רובינזון קרוזו״</b> (דניאל דפו, 1719) – אדם שנקלע לבדו לאי בודד ושורד בעזרת שכלו, עבודתו וכוחותיו. סמל ל<b>אדם העצמאי והתבוני</b> של הנאורות. רוסו המליץ עליו בספרו ״אמיל״.</p>
+<p><b>״אמיל״</b> (רוסו, 1762) – ספר על <b>חינוך</b>: הילד צריך להתחנך בהתאם לטבע וללמוד מהתנסות ומניסיון, ולא משינון, כדי לגדול לאדם עצמאי וחופשי.</p>
+<div class="key"><b>המסר המשותף לכל הוגי הנאורות:</b> האדם הוא יצור תבוני ובעל זכויות, ואין לקבל סמכות שלטונית או דתית ללא ביקורת. רעיונות הנאורות עודדו חשיבה עצמאית, חירות, הגבלת השלטון ושינוי הסדר החברתי והמדיני הקיים.</div>
+`},
+{ id:"kant", short:"קאנט", title:"מהי השכלה? – עמנואל קאנט", pages:"עמ' 22",
+  body:`
+<p><b>עמנואל קאנט</b> – פילוסוף <b>גרמני</b> (פרוסיה) מתקופת הנאורות. כתב את המאמר <b>״תשובה לשאלה: מהי השכלה (נאורות)?״</b> (1784). זו התעודה שצריך לדעת לנתח.</p>
+<div class="quote">״העז לדעת! אזור אומץ להשתמש בשכלך שלך״</div>
+<h4>מה קאנט טוען בתעודה</h4>
+<ul>
+<li>השכלה (נאורות) היא <b>יציאת האדם מחוסר הבגרות (״קטנות״) שהוא עצמו אשם בה</b>.</li>
+<li>חוסר בגרות = <b>חוסר יכולת להשתמש בשכל בלי הדרכה של מישהו אחר</b>.</li>
+<li>האדם <b>אשם בעצמו</b> כי הסיבה היא לא חוסר שכל, אלא <b>חוסר החלטיות ואומץ</b>.</li>
+<li>הסיבות שאנשים נשארים תלויים: <b>עצלות ופחדנות</b>. נוח שאחרים (ספר, כומר, רופא) יחשבו בשבילך.</li>
+</ul>
+<p>קאנט קרא לבני האדם <b>להשתחרר מתלות מחשבתית באחרים</b>, לשאול שאלות, להטיל ספק ולבחון דברים באמצעות <b>היגיון ותבונה</b>. לדעתו האדם יכול להגיע להבנה ולידע <b>בכוחות עצמו</b>, אם רק יעז לחשוב באופן עצמאי.</p>
+<div class="key"><b>העיקרון שהרעיון מבטא:</b> השימוש בתבונה ובחשיבה ביקורתית כדרך לקידום האדם והחברה.</div>
+<h4>איך מנתחים את התעודה במבחן</h4>
+<ol>
+<li><b>מי כתב ומתי:</b> קאנט, פילוסוף גרמני, תקופת הנאורות (1784).</li>
+<li><b>הטענה המרכזית:</b> נאורות = להשתמש בשכל שלך בלי לסמוך על אחרים.</li>
+<li><b>ציטוט/ביטוי מהתעודה:</b> ״העז לדעת״.</li>
+<li><b>קישור לנאורות:</b> תבונה, חשיבה עצמאית וביקורתית, ערעור על סמכות.</li>
+</ol>
+`},
+{ id:"rousseau", short:"רוסו", title:"הנאורות והמדינה – ז׳אן ז׳אק רוסו", pages:"עמ' 30–31",
+  body:`
+<p><b>ז׳אן ז׳אק רוסו</b> – הוגה דעות <b>צרפתי-שווייצרי</b>. ספרו <b>״האמנה החברתית״</b> (1762). נושא השיעור: האדם, החברה והשלטון – מהו השלטון הראוי לבני האדם?</p>
+<h4>ארבעה מושגים (מהלוח בכיתה)</h4>
+<dl>
+<dt>מצב טבעי</dt><dd>המצב שבו בני אדם חיו <b>לפני שהייתה חברה מסודרת ומאורגנת</b> עם כללים וחוקים. לפי רוסו, במצב זה בני האדם <b>חופשיים ועצמאיים</b>.</dd>
+<dt>אמנה חברתית</dt><dd><b>הסכמה בין בני אדם</b> ליצור חברה עם חוקים וכללים. כל אחד <b>מוותר על הרצון האישי</b> למען טובת הכלל.</dd>
+<dt>רצון כללי</dt><dd>מבטא את <b>האינטרסים המשותפים לכלל</b> – מה שטוב לכולם, ולא רק למלך או לקבוצה מסוימת.</dd>
+<dt>ריבונות העם</dt><dd>העיקרון שלפיו <b>העם הוא בעל הסמכות העליונה</b> (הריבון). השלטון מקבל את סמכותו מהעם, ולכן עליו לפעול למען טובת העם.</dd>
+</dl>
+<ul>
+<li><b>מקור הסמכות השלטונית:</b> העם, ולא המלך.</li>
+<li><b>מי מעניק את הזכות לשלוט:</b> העם (האזרחים).</li>
+<li>לכן <b>אין הצדקה</b> לכך שמלך ישלוט מכוח <b>זכות אלוהית או ירושה</b> בלבד.</li>
+<li><b>השפעה:</b> ריבונות העם ערערה על יסודות המלוכה האבסולוטית. במהפכה דרשו המהפכנים שהסמכות תהיה <b>בידי האומה ולא בידי המלך</b>.</li>
+</ul>
+<h4>מול בוסואה – ״על השליט האבסולוטי״ (עמ' 29)</h4>
+<p><b>בוסואה</b> – בישוף צרפתי מימי לואי ה-14, הסביר את <b>המלוכה האבסולוטית</b>: סמכות המלך <b>ניתנה לו מאלוהים</b>, הוא שליט יחיד ומוחלט, <b>אחראי רק בפני אלוהים</b>, והנתינים חייבים לציית לו.</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>בוסואה</th><th>רוסו</th></tr></thead>
+<tbody>
+<tr><th>מקור הסמכות</th><td>אלוהים</td><td>העם</td></tr>
+<tr><th>מי הריבון</th><td>המלך</td><td>העם</td></tr>
+<tr><th>בפני מי השליט אחראי</th><td>רק בפני אלוהים</td><td>בפני העם, לפי הרצון הכללי</td></tr>
+<tr><th>מעמד האנשים</th><td>נתינים שחייבים לציית</td><td>אזרחים שהם מקור הסמכות</td></tr>
+</tbody></table></div>
+`},
+{ id:"montesquieu", short:"מונטסקייה", title:"שארל דה מונטסקייה – הפרדת רשויות", pages:"עמ' 29",
+  body:`
+<p><b>שארל דה מונטסקייה</b> – הוגה דעות <b>צרפתי</b>. ספרו <b>״רוח החוקים״</b> (1748).</p>
+<p>טען ש<b>ריכוז כל סמכויות השלטון בידי אדם אחד</b> עלול להוביל ל<b>שלטון שרירותי</b> ולפגיעה בחירות האזרחים. כדי למנוע זאת הציע את רעיון <b>הפרדת הרשויות</b>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>רשות</th><th>תפקיד</th><th>בישראל היום</th></tr></thead>
+<tbody>
+<tr><th>המחוקקת</th><td>לחוקק חוקים</td><td>הכנסת</td></tr>
+<tr><th>המבצעת</th><td>לנהל את המדינה ולבצע את החוקים</td><td>הממשלה</td></tr>
+<tr><th>השופטת</th><td>לעשות משפט לפי החוק</td><td>בתי המשפט</td></tr>
+</tbody></table></div>
+<p>הרשויות צריכות להיות <b>נפרדות</b> במידה שתאפשר להן <b>לפקח זו על זו, לאזן ולבלום זו את זו</b> (״איזונים ובלמים״), וכך למנוע ריכוז כוח בלתי מוגבל.</p>
+<h4>איך זה מגביל את כוח המלך?</h4>
+<p>המלך כבר לא יכול גם לחוקק, גם לבצע וגם לשפוט. כל רשות מפקחת על האחרות, ואף אחד לא עומד מעל החוק.</p>
+<h4>למה זה חשוב בדמוקרטיה? דוגמאות</h4>
+<ul>
+<li>מונע עריצות ושלטון שרירותי, ומגן על זכויות האזרחים.</li>
+<li>בית המשפט יכול לבטל החלטה של הממשלה שנוגדת את החוק.</li>
+<li>הכנסת מפקחת על הממשלה: מאשרת את התקציב ויכולה להפיל ממשלה בהצבעת אי-אמון.</li>
+<li>שופט לא ממונה על ידי מי שהוא שופט, כך שהמשפט הוגן.</li>
+</ul>
+<div class="key"><b>לזכור:</b> יש לחלק ולהגביל את כוח השלטון כדי למנוע ניצול לרעה של סמכותו. הרעיון ביטא ביקורת על השלטון האבסולוטי והשפיע על התפתחות המשטרים הדמוקרטיים.</div>
+`},
+{ id:"voltaire", short:"וולטר", title:"הנאורות והדת – וולטר", pages:"עמ' 25–26",
+  body:`
+<p><b>וולטר</b> – פילוסוף וסופר <b>צרפתי</b>. מתח <b>ביקורת חריפה על כוחה של הכנסייה</b> ועל חוסר הסובלנות הדתית בתקופתו. התנגד לרדיפת בני אדם בגלל אמונתם.</p>
+<h4>סובלנות דתית</h4>
+<p>לכל אדם צריכה להיות <b>הזכות להאמין על פי מצפונו</b>, גם אם אמונתו שונה מזו של אחרים. <b>אין לכפות</b> על בני אדם אמונה דתית באמצעות כוח או סמכות.</p>
+<p>וולטר הדגיש גם את חשיבות <b>חופש המחשבה, חופש הביטוי</b> והסובלנות כלפי דעות ואמונות שונות.</p>
+<h4>מדוע הוגי הנאורות התנגדו לכפייה דתית?</h4>
+<ul>
+<li>אמונה היא עניין של <b>מצפון ותבונה אישיים</b>, ואי אפשר לכפות אותה.</li>
+<li>כפייה סותרת את <b>החירות</b> ואת הזכות לחשוב באופן עצמאי.</li>
+<li>רדיפות דתיות גרמו לסבל, לאי-צדק ולמלחמות.</li>
+<li>לפי הנאורות אין לקבל שום סמכות, גם לא סמכות דתית, <b>בלי ביקורת</b>.</li>
+</ul>
+<div class="key"><b>השפעה:</b> רעיונותיו תרמו לביקורת על מעמדה המיוחד של הכנסייה בצרפת, ולהתפתחות עקרונות חופש הדת, חופש המצפון וזכויות האדם.</div>
+`},
+{ id:"locke", short:"לוק", title:"הזכויות הטבעיות – ג׳ון לוק", pages:"עמ' 28–29",
+  body:`
+<p><b>ג׳ון לוק</b> – פילוסוף <b>אנגלי</b>, נחשב לאחד <b>ממבשרי הנאורות</b>.</p>
+<p>טען ש<b>כל אדם נולד עם זכויות טבעיות שאינן ניתנות לו על ידי המלך או השלטון</b>.</p>
+<div class="quote">הזכות לחיים · הזכות לחירות · הזכות לקניין</div>
+<h4>למה ״טבעיות״?</h4>
+<p>כי הן שייכות לכל אדם <b>מעצם היותו אדם</b>, מלידה. השלטון לא נתן אותן, ולכן הוא גם <b>לא יכול לקחת אותן</b>.</p>
+<h4>תפקיד השלטון</h4>
+<ul>
+<li>התפקיד המרכזי של השלטון הוא <b>להגן על הזכויות הטבעיות</b>.</li>
+<li>השלטון מקבל את סמכותו <b>מהסכמת הנשלטים</b>.</li>
+<li>אם השלטון פוגע בזכויות ולא ממלא את תפקידו, <b>יש לעם זכות להתנגד לו ואף להחליפו</b>.</li>
+</ul>
+<div class="key"><b>השפעה:</b> רעיונותיו ערערו על השלטון האבסולוטי והשפיעו על התפתחות הדמוקרטיה, על הדרישה <b>לשוויון בפני החוק</b> ועל ההגנה על זכויות האדם בתקופת המהפכה הצרפתית.</div>
+`},
+{ id:"estates", short:"המעמדות", title:"צרפת ערב המהפכה – המעמדות החברתיים", pages:"עמ' 88",
+  body:`
+<p>החברה בצרפת לפני המהפכה הייתה <b>חברה מעמדית</b>, מחולקת ל<b>שלושה מעמדות</b>. <b>מעמד חברתי</b> הוא קבוצה בחברה שיש לה זכויות וחובות משלה.</p>
+<div class="tablewrap"><table class="estates">
+<thead><tr><th>מעמד</th><th>מי?</th><th>זכויות</th><th>חובות</th></tr></thead>
+<tbody>
+<tr><th>ראשון</th><td><b>הכמורה</b> – אנשי הכנסייה (בערך 0.5% מהאוכלוסייה)</td><td>פטור מרוב המסים, גביית <b>מעשר</b> מהאיכרים, אדמות רבות, השפעה רבה</td><td>שירותי דת, חינוך, רישום לידות ונישואים, עזרה לעניים</td></tr>
+<tr><th>שני</th><td><b>האצולה</b> (בערך 1.5%)</td><td>פטור מרוב המסים, <b>משרות בכירות</b> בצבא, בממשל ובכנסייה, זכויות על האיכרים באחוזות</td><td>לשרת את המלך, בעיקר בצבא</td></tr>
+<tr><th>שלישי</th><td><b>כל השאר</b> – בערך 97% מהאוכלוסייה</td><td>כמעט בלי זכויות וכמעט בלי השפעה פוליטית</td><td><b>נשאו ברוב נטל המסים</b>: מסים למלך, מעשר לכנסייה, תשלומים ועבודה לאצילים</td></tr>
+</tbody></table></div>
+<h4>הרכב המעמד השלישי</h4>
+<ul>
+<li><b>הבורגנות</b> – סוחרים, בנקאים, עורכי דין, רופאים. חלקם עשירים ומשכילים, אבל בלי זכויות פוליטיות ובלי זכויות יתר.</li>
+<li><b>העובדים העירוניים ובעלי המלאכה</b>.</li>
+<li><b>האיכרים</b> – הרוב הגדול של האוכלוסייה, והעניים ביותר.</li>
+</ul>
+<h4>על פי מה נקבעו המעמדות?</h4>
+<p>על פי <b>הלידה (הייחוס)</b>. אדם נולד למעמד שלו, ולא הגיע אליו בזכות כישרון, השכלה או עושר. (הכמורה היא יוצאת דופן: נכנסים אליה לפי תפקיד דתי.)</p>
+<div class="key"><b>זכויות יתר</b> – הפריבילגיות של שני המעמדות הראשונים: פטור ממסים ומשרות בכירות. זה בדיוק מה שהנאורות ביקרה: זה מנוגד לשוויון בפני החוק.</div>
+`},
+{ id:"economy", short:"המשבר הכלכלי", title:"המצב הכלכלי בצרפת לפני המהפכה", pages:"עמ' 89",
+  body:`
+<h4>הגורמים למשבר הכלכלי</h4>
+<ul>
+<li><b>חובות עצומים ממלחמות</b> – בין השאר העזרה של צרפת למלחמת העצמאות של אמריקה.</li>
+<li><b>בזבוז בחצר המלוכה</b> בוורסאי.</li>
+<li><b>שיטת מסים לא צודקת</b> – המעמדות העשירים (כמורה ואצולה) היו פטורים, והנטל נפל על המעמד השלישי, ולכן הכנסות המדינה היו נמוכות.</li>
+<li><b>יבול גרוע</b> (1788) – מחירי הלחם עלו מאוד, והיו רעב ומצוקה.</li>
+</ul>
+<h4>הרפורמה של שר האוצר קאלון</h4>
+<p><b>רפורמה</b> = שינוי ותיקון של מצב קיים <b>בלי להפיל את המשטר</b> (בניגוד למהפכה).</p>
+<p><b>קאלון</b>, שר האוצר של לואי ה-16, הציע (1786–1787) <b>מס קרקע על כל בעלי הקרקעות, גם על האצולה והכמורה</b>. כלומר, לבטל חלק מהפטורים ממסים של המעמדות המיוחסים.</p>
+<h4>מדוע ההצעה נדחתה?</h4>
+<p>ההצעה הוצגה בפני <b>אספת המכובדים</b>, שבה ישבו נציגי <b>המעמדות המיוחסים</b>. הם <b>סירבו לוותר על זכויות היתר והפטור ממסים</b> שלהם, וההצעה נדחתה. קאלון פוטר.</p>
+<div class="key"><b>לזכור:</b> המדינה צריכה כסף, אבל מי שיש לו כסף לא משלם מסים ומסרב לשנות את זה. מכאן הדרך לכינוס אספת המעמדות.</div>
+`},
+{ id:"politics", short:"אספת המעמדות", title:"המצב הפוליטי לפני המהפכה – אספת המעמדות", pages:"עמ' 90",
+  body:`
+<p><b>אספת המעמדות</b> – אסיפה של <b>נציגי שלושת המעמדות</b>, שהמלך יכול לכנס כדי להתייעץ איתה, בעיקר על <b>מסים</b>. כל מעמד הצביע כגוש אחד: <b>קול אחד לכל מעמד</b>.</p>
+<h4>מדוע התכנסה?</h4>
+<p>בגלל <b>המשבר הכלכלי</b>: אחרי שהמעמדות המיוחסים דחו את הרפורמה של קאלון ודרשו שרק אספת המעמדות תאשר מסים חדשים, <b>לואי ה-16 כינס אותה במאי 1789</b> בוורסאי.</p>
+<h4>למה רק אחרי 175 שנה? על מה זה מעיד?</h4>
+<p>האספה לא התכנסה מאז <b>1614</b>. זה מעיד על <b>המלוכה האבסולוטית</b>: המלכים שלטו לבד, בלי להתייעץ עם נציגי העם. העובדה שהמלך נאלץ לכנס אותה מעידה על <b>עומק המשבר</b>.</p>
+<h4>מה דרש המעמד השלישי? (צריך להציג 2)</h4>
+<ol>
+<li><b>הכפלת מספר הנציגים</b> שלו, כי הוא רוב העם.</li>
+<li><b>הצבעה לפי ראש</b> (כל נציג = קול) ולא לפי מעמד. בהצבעה לפי מעמד המיוחסים תמיד מנצחים <b>2 מול 1</b>, למרות שהם מיעוט קטן.</li>
+<li><b>שוויון בנטל המסים</b> וביטול זכויות היתר.</li>
+<li><b>חוקה</b> שתגביל את כוח המלך.</li>
+</ol>
+<p class="extra"><b>הרחבה:</b> המלך הסכים להכפלת הנציגים אבל לא להצבעה לפי ראש. ב-17 ביוני 1789 הכריזו נציגי המעמד השלישי על עצמם כ<b>״אספה לאומית״</b>, וזו תחילת המהפכה.</p>
+`},
+{ id:"link", short:"מהנאורות למהפכה", title:"כיצד רעיונות הנאורות ערערו על הסדר בצרפת", pages:"חלק השאלות",
+  body:`
+<p>בחלק הזה צריך <b>לחבר רעיון של הוגה למצב בצרפת</b>. המבנה הקבוע: <b>מה היה בצרפת</b> ← <b>מה הרעיון אומר</b> ← <b>למה זה סותר</b> / <b>איך זה מעודד שינוי</b>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>רעיון</th><th>המצב בצרפת</th><th>הסתירה / הדרישה לשינוי</th></tr></thead>
+<tbody>
+<tr><th>ריבונות העם (רוסו)</th><td>מלך אבסולוטי שטוען שסמכותו מאלוהים</td><td>הסמכות מגיעה מהעם, לכן המלך לא לגיטימי בלי הסכמת העם. המעמד השלישי הוא רוב העם, ולכן קולו צריך להכריע.</td></tr>
+<tr><th>הפרדת רשויות (מונטסקייה)</th><td>המלך מחוקק, מבצע ושופט לבד</td><td>חלוקת הסמכויות בין 3 רשויות שמפקחות זו על זו תגביל את המלך. למשל: אספה נבחרת שתחוקק, ובתי משפט עצמאיים.</td></tr>
+<tr><th>זכויות טבעיות (לוק)</th><td>זכויות יתר ופטור ממסים לכמורה ולאצולה, והמעמד השלישי משלם</td><td>כל בני האדם נולדים עם אותן זכויות, ולכן מגיע שוויון בפני החוק ובמסים. זה נותן למעמד השלישי הצדקה לדרוש שינוי ואף להתנגד לשלטון.</td></tr>
+<tr><th>סובלנות דתית (וולטר)</th><td>לכנסייה הקתולית כוח רב, רכוש, מעשר והשפעה על המדינה</td><td>כל אחד מאמין לפי מצפונו, ולכן אין הצדקה לכפייה ולמעמד המיוחד של הכנסייה. חופש דת הוא חלק מהדרישה לחברה חופשית ושוויונית.</td></tr>
+</tbody></table></div>
+<div class="key"><b>החיבור למהפכה הצרפתית:</b> רעיונות הנאורות נתנו בסיס רעיוני לביקורת על המלוכה האבסולוטית, על זכויות היתר של המעמדות הגבוהים ועל אי-השוויון בחברה הצרפתית, והשפיעו על דרישות המהפכנים לחירות, לשוויון ולשינוי המשטר.</div>
+`},
+{ id:"imp", short:"אימפריאליזם", title:"המניעים לאימפריאליזם", pages:"בכותרת דף החזרה",
+  body:`
+<p class="extra"><b>שימו לב:</b> הנושא מופיע בכותרת של דף החזרה, אבל <b>אין לו שורה בטבלה</b> ואין עליו חומר בתמונות. הסיכום כאן כללי. כדאי לבדוק עם המורה אם הוא בכלל במבחן.</p>
+<p><b>אימפריאליזם</b> – מדיניות של מעצמה שמשתלטת על שטחים וארצות אחרים (מושבות) ושולטת בהם. בעיקר המעצמות האירופיות במאה ה-19.</p>
+<ul>
+<li><b>כלכלי</b> – חומרי גלם לתעשייה, שווקים חדשים למכירת מוצרים, ומקום להשקעת הון (בעקבות המהפכה התעשייתית).</li>
+<li><b>מדיני-לאומי</b> – יוקרה וגאווה לאומית, תחרות בין המעצמות, ובסיסים ונמלים אסטרטגיים.</li>
+<li><b>אידאולוגי-תרבותי</b> – תחושת עליונות: ״משימה מתרבתת״, ״משא האדם הלבן״, דרוויניזם חברתי.</li>
+<li><b>דתי</b> – מיסיונרים שרצו להפיץ את הנצרות.</li>
+<li><b>דמוגרפי</b> – יעד הגירה לאוכלוסייה הגדלה באירופה.</li>
+</ul>
+`}
+],
+
+mcq: [
+{t:"enl",q:"באיזו מאה התפתחה תנועת הנאורות?",o:["המאה ה-18","המאה ה-15","המאה ה-20","המאה ה-12"],e:"המאה ה-18 נקראת גם ״עידן התבונה״."},
+{t:"enl",q:"מה הכלי המרכזי שבעזרתו, לפי הנאורים, האדם צריך להבין את העולם?",o:["התבונה – השכל וההיגיון","המסורת","הוראות הכנסייה","פקודות המלך"],e:"הנאורים האמינו בתבונה, ולא בסמכות של מסורת, כנסייה או מלך."},
+{t:"enl",q:"איזה מהבאים מתאר ״אדם נאור״?",o:["חושב באופן עצמאי ומטיל ספק בסמכות","מציית לכל מה שהכנסייה אומרת","מקבל את דברי המלך בלי שאלות","מאמין שאסור לשנות את הסדר הקיים"],e:"אדם נאור משתמש בשכלו, שואל שאלות, ביקורתי וסובלני."},
+{t:"enl",q:"מה המסר המשותף לכל הוגי הנאורות?",o:["האדם הוא יצור תבוני ובעל זכויות, ואין לקבל סמכות ללא ביקורת","המלך שולט מכוח אלוהים","יש לחזק את כוח הכנסייה","כל אדם צריך להישאר במעמד שבו נולד"],e:"זה המשפט מתחתית טבלת הסיכום."},
+{t:"enl",q:"מה מסמל רובינזון קרוזו בהקשר של הנאורות?",o:["אדם שמסתדר לבד בעזרת השכל והכוחות שלו","מלך אבסולוטי","איש כנסייה","אציל צרפתי"],e:"ספרו של דניאל דפו (1719). סמל לאדם העצמאי והתבוני."},
+{t:"enl",q:"על מה הספר ״אמיל״ של רוסו?",o:["חינוך ילד בהתאם לטבע ומתוך התנסות","הפרדת רשויות","סובלנות דתית","המשבר הכלכלי בצרפת"],e:"״אמיל״ (1762) הוא ספר על חינוך."},
+{t:"enl",q:"מה הקשר בין הנאורות למהפכה הצרפתית?",o:["רעיונות הנאורות נתנו בסיס לביקורת על המלוכה האבסולוטית ועל אי-השוויון","הנאורות התחילה אחרי המהפכה","הנאורים תמכו במלוכה האבסולוטית","אין קשר"],e:"הרעיונות השפיעו על דרישות המהפכנים לחירות, לשוויון ולשינוי המשטר."},
+{t:"enl",q:"באיזו מדינה היה המרכז של תנועת הנאורות?",o:["צרפת","ספרד","רוסיה","איטליה"],e:"פריז הייתה המרכז, אבל היו נאורים גם באנגליה ובגרמניה."},
+{t:"kant",q:"מי אמר ״העז לדעת! אזור אומץ להשתמש בשכלך שלך״?",o:["עמנואל קאנט","ז׳אן ז׳אק רוסו","ג׳ון לוק","מונטסקייה"],e:"זו הסיסמה של קאנט במאמר ״מהי השכלה?״."},
+{t:"kant",q:"לפי קאנט, למה בני אדם נשארים תלויים מחשבתית באחרים?",o:["בגלל עצלות ופחדנות, כלומר חוסר אומץ","כי אין להם שכל","כי המלך אוסר לחשוב","כי הם עניים"],e:"הסיבה היא לא חוסר שכל, אלא חוסר החלטיות ואומץ. לכן האדם ״אשם בעצמו״."},
+{t:"kant",q:"איזה עיקרון של הנאורות מבטא רעיון ״העז לדעת״?",o:["שימוש בתבונה ובחשיבה ביקורתית לקידום האדם והחברה","הפרדת רשויות","ריבונות העם","הזכויות הטבעיות"],e:"זה בדיוק הניסוח מהסיכום."},
+{t:"kant",q:"מה הייתה הארץ של קאנט?",o:["גרמניה (פרוסיה)","צרפת","אנגליה","שווייץ"],e:"קאנט היה פילוסוף גרמני."},
+{t:"kant",q:"לפי קאנט, מהי ״השכלה״ (נאורות)?",o:["יציאת האדם מחוסר הבגרות שהוא עצמו אשם בה","לימוד בבית ספר של הכנסייה","ציות לחוקי המלך","קריאת ספרים רבים"],e:"חוסר בגרות = לא להשתמש בשכל בלי הדרכה של מישהו אחר."},
+{t:"rousseau",q:"לפי רוסו, מהו מקור הסמכות השלטונית?",o:["העם","המלך","אלוהים","האצולה"],e:"זה עיקרון ריבונות העם."},
+{t:"rousseau",q:"מהו ״הרצון הכללי״?",o:["מה שטוב לכלל, האינטרסים המשותפים לכולם","הרצון של המלך","הרצון של העשירים","הרצון של הכנסייה"],e:"מה שטוב לכולם, ולא רק למלך או לקבוצה מסוימת."},
+{t:"rousseau",q:"מהי ״האמנה החברתית״?",o:["הסכמה בין בני אדם ליצור חברה עם חוקים, ולוותר על הרצון האישי למען הכלל","חוזה בין המלך לאפיפיור","רשימת המסים של צרפת","החוקה של אנגליה"],e:"כל אחד מוותר על הרצון האישי למען טובת הכלל."},
+{t:"rousseau",q:"מהו ״המצב הטבעי״ לפי רוסו?",o:["המצב לפני שהייתה חברה מאורגנת עם חוקים, שבו בני האדם חופשיים ועצמאיים","המצב אחרי המהפכה","מצב שבו המלך שולט בכולם","מצב של שוויון בפני החוק"],e:"כך כתוב על הלוח מהשיעור."},
+{t:"rousseau",q:"איזה רעיון סותר את הטענה של בוסואה שסמכות המלך באה מאלוהים?",o:["ריבונות העם","הפרדת רשויות","סובלנות דתית","העז לדעת"],e:"אצל בוסואה הסמכות מאלוהים, ואצל רוסו מהעם."},
+{t:"rousseau",q:"לפי בוסואה (״על השליט האבסולוטי״), מאיפה מקבל המלך את סמכותו?",o:["מאלוהים","מהעם","מהפרלמנט","מאספת המעמדות"],e:"זכות אלוהית: המלך אחראי רק בפני אלוהים."},
+{t:"rousseau",q:"מה שם הספר שבו רוסו הציג את רעיון ריבונות העם?",o:["האמנה החברתית","רוח החוקים","רובינזון קרוזו","מהי השכלה?"],e:"״האמנה החברתית״ (1762). ״רוח החוקים״ הוא של מונטסקייה."},
+{t:"rousseau",q:"לפי רעיון ריבונות העם, האם מלך יכול לשלוט רק כי ירש את הכתר?",o:["לא, השלטון מקבל את סמכותו מהעם","כן, ירושה היא מקור הסמכות","כן, אם האפיפיור מסכים","רק אם הוא עשיר"],e:"אין הצדקה לשלטון מכוח זכות אלוהית או ירושה בלבד."},
+{t:"montesquieu",q:"מהו הרעיון המרכזי של מונטסקייה?",o:["הפרדת רשויות","ריבונות העם","הזכויות הטבעיות","סובלנות דתית"],e:"מונטסקייה, ״רוח החוקים״."},
+{t:"montesquieu",q:"מה תפקיד הרשות המחוקקת?",o:["לחוקק חוקים","לשפוט לפי החוק","לנהל את המדינה","לגבות מעשר"],e:"בישראל: הכנסת."},
+{t:"montesquieu",q:"מה תפקיד הרשות המבצעת?",o:["לנהל את המדינה ולבצע את החוקים","לחוקק חוקים","לשפוט","לבחור את המלך"],e:"בישראל: הממשלה."},
+{t:"montesquieu",q:"למה, לפי מונטסקייה, צריך להפריד בין הרשויות?",o:["כדי שיפקחו זו על זו ויימנע ריכוז כוח בלתי מוגבל","כדי שהמלך ישלוט ביעילות","כדי לחסוך כסף","כדי לחזק את הכנסייה"],e:"״לאזן ולבלום״ (איזונים ובלמים)."},
+{t:"montesquieu",q:"בתי המשפט בישראל הם חלק מאיזו רשות?",o:["השופטת","המחוקקת","המבצעת","אף אחת"],e:"הרשות השופטת עושה משפט לפי החוק."},
+{t:"montesquieu",q:"מה, לפי מונטסקייה, הסכנה בריכוז כל הסמכויות בידי אדם אחד?",o:["שלטון שרירותי ופגיעה בחירות האזרחים","שהמדינה תהיה עשירה מדי","שהכנסייה תיחלש","שלא יהיו מלחמות"],e:"שרירותי = לפי גחמה, בלי חוק ובלי פיקוח."},
+{t:"voltaire",q:"במה עסק וולטר בעיקר?",o:["סובלנות דתית וביקורת על כוח הכנסייה","הפרדת רשויות","ריבונות העם","הזכויות הטבעיות"],e:"וולטר, פילוסוף וסופר צרפתי."},
+{t:"voltaire",q:"מהי ״סובלנות דתית״?",o:["הזכות של כל אדם להאמין לפי מצפונו, גם אם אמונתו שונה","חובה להאמין בדת של המלך","ביטול כל הדתות","מתן כוח רב לכנסייה"],e:"אין לכפות אמונה באמצעות כוח או סמכות."},
+{t:"voltaire",q:"למה התנגדו הוגי הנאורות לכפייה דתית?",o:["כי אמונה היא עניין של מצפון ותבונה אישיים, ואי אפשר לכפות אותה בכוח","כי רצו שכולם יהיו קתולים","כי הכנסייה הייתה חלשה מדי","כי המלך ביקש מהם"],e:"כפייה סותרת חירות ותבונה, ורדיפות דתיות גרמו לסבל."},
+{t:"voltaire",q:"על איזה מוסד מתח וולטר ביקורת חריפה?",o:["הכנסייה","האוניברסיטה","הצבא","אספת המעמדות"],e:"ביקורת על כוחה ומעמדה המיוחד של הכנסייה בצרפת."},
+{t:"locke",q:"מהן הזכויות הטבעיות לפי לוק?",o:["חיים, חירות וקניין","חינוך, דת ובריאות","הצבעה, מסים ושירות בצבא","כבוד, עושר ותהילה"],e:"שלוש הזכויות המרכזיות: חיים, חירות, קניין."},
+{t:"locke",q:"למה הזכויות נקראות ״טבעיות״?",o:["כי כל אדם נולד איתן מעצם היותו אדם, והשלטון לא נתן אותן","כי הן כתובות בספרי טבע","כי המלך נתן אותן","כי רק אצילים זכאים להן"],e:"מכיוון שהשלטון לא נתן אותן, הוא גם לא יכול לקחת אותן."},
+{t:"locke",q:"מה מותר לעם לעשות לפי לוק אם השלטון פוגע בזכויותיו?",o:["להתנגד לשלטון ואף להחליף אותו","שום דבר, חייבים לציית","לפנות לאפיפיור","רק לעזוב את המדינה"],e:"השלטון מקבל את סמכותו מהסכמת הנשלטים."},
+{t:"locke",q:"מה תפקידו המרכזי של השלטון לפי לוק?",o:["להגן על הזכויות הטבעיות","להעניק זכויות לאזרחים","להרחיב את גבולות המדינה","להפיץ את הדת"],e:"השלטון לא נותן את הזכויות, רק שומר עליהן."},
+{t:"locke",q:"מאיזו ארץ היה ג׳ון לוק?",o:["אנגליה","צרפת","גרמניה","שווייץ"],e:"פילוסוף אנגלי, מבשר הנאורות."},
+{t:"estates",q:"כמה מעמדות היו בצרפת ערב המהפכה?",o:["3","2","4","5"],e:"כמורה, אצולה, ומעמד שלישי."},
+{t:"estates",q:"מי היה המעמד הראשון?",o:["הכמורה","האצולה","הבורגנות","האיכרים"],e:"אנשי הכנסייה."},
+{t:"estates",q:"מי היה המעמד השני?",o:["האצולה","הכמורה","הבורגנות","בעלי המלאכה"],e:"האצילים."},
+{t:"estates",q:"איזה מעמד היה רוב האוכלוסייה ונשא ברוב נטל המסים?",o:["המעמד השלישי","הכמורה","האצולה","החצר של המלך"],e:"בערך 97% מהאוכלוסייה."},
+{t:"estates",q:"על פי מה נקבע המעמד של אדם בצרפת?",o:["על פי הלידה (הייחוס)","על פי הכישרון","על פי ההשכלה","על פי בחירות"],e:"אדם נולד למעמדו. הכמורה יוצאת דופן: נכנסים אליה לפי תפקיד דתי."},
+{t:"estates",q:"מי מהבאים היה שייך למעמד השלישי?",o:["סוחר עשיר בפריז","בישוף","רוזן בעל אחוזה","כומר בכפר"],e:"הבורגנות (סוחרים, בנקאים, עורכי דין) היא חלק מהמעמד השלישי, גם כשהיא עשירה."},
+{t:"estates",q:"מה היו ״זכויות היתר״ של שני המעמדות הראשונים?",o:["פטור מרוב המסים ומשרות בכירות","חובה לשלם מעשר","עבודת כפייה","זכות הצבעה לפי ראש"],e:"פריבילגיות שהיו רק להם."},
+{t:"estates",q:"מה היה ״המעשר״?",o:["תשלום שגבתה הכנסייה מהאיכרים","מס שהאצולה שילמה למלך","קנס על פשע","משכורת של חייל"],e:"זכות של המעמד הראשון."},
+{t:"estates",q:"מהן שלוש הקבוצות במעמד השלישי?",o:["בורגנות, עובדים עירוניים ובעלי מלאכה, איכרים","כמורה, אצולה, מלך","בישופים, כמרים, נזירים","חיילים, קצינים, גנרלים"],e:"האיכרים הם הרוב הגדול."},
+{t:"economy",q:"מה היה גורם מרכזי למשבר הכלכלי בצרפת?",o:["חובות ממלחמות, בזבוז בחצר, ומסים שפטרו את העשירים","עודף כסף בקופת המדינה","ירידה גדולה במחירי הלחם","ניצחון במלחמה שהביא שלל"],e:"גם יבול גרוע ב-1788 העלה את מחירי הלחם."},
+{t:"economy",q:"מה הציע שר האוצר קאלון?",o:["מס קרקע על כל בעלי הקרקעות, גם אצולה וכמורה","לבטל את המלוכה","להכפיל את המסים על האיכרים","להדפיס עוד כסף"],e:"כלומר לבטל חלק מהפטורים ממסים."},
+{t:"economy",q:"למה נדחתה הרפורמה של קאלון?",o:["המעמדות המיוחסים סירבו לוותר על הפטור ממסים","המעמד השלישי התנגד לה","לא היה צורך בכסף","האפיפיור אסר"],e:"היא הוצגה ל״אספת המכובדים״, שבה ישבו נציגי המיוחסים."},
+{t:"economy",q:"מה ההגדרה של ״רפורמה״?",o:["שינוי ותיקון של מצב קיים בלי להפיל את המשטר","הפלת השלטון באלימות","מס חדש על איכרים","אספת נציגים"],e:"מהפכה משנה מהיסוד, ורפורמה מתקנת."},
+{t:"economy",q:"איזה תפקיד היה לקאלון?",o:["שר האוצר","מלך צרפת","הוגה דעות","נציג המעמד השלישי"],e:"שר האוצר של לואי ה-16."},
+{t:"economy",q:"מה הייתה התוצאה של היבול הגרוע ב-1788?",o:["מחירי הלחם עלו, והיו רעב ומצוקה","המדינה התעשרה","מחירי הלחם ירדו","האצולה שילמה יותר מסים"],e:"זה החריף את הכעס במעמד השלישי."},
+{t:"politics",q:"מהי אספת המעמדות?",o:["אסיפה של נציגי שלושת המעמדות שהמלך מכנס להתייעצות, בעיקר על מסים","הפרלמנט האנגלי","מועצת הבישופים","בית המשפט העליון בצרפת"],e:"כל מעמד הצביע כגוש: קול אחד לכל מעמד."},
+{t:"politics",q:"אחרי כמה שנים התכנסה אספת המעמדות ב-1789?",o:["175","50","10","300"],e:"הפעם הקודמת הייתה ב-1614."},
+{t:"politics",q:"באיזו שנה התכנסה אספת המעמדות לפני המהפכה?",o:["1789","1614","1748","1815"],e:"מאי 1789, בוורסאי."},
+{t:"politics",q:"על מה מעיד שאספת המעמדות לא התכנסה 175 שנה?",o:["המלכים שלטו שלטון אבסולוטי ולא התייעצו עם נציגי העם","שלא היו בעיות בצרפת","שהעם לא רצה להשתתף","שלא היו מעמדות"],e:"ושהמלך נאלץ לכנס אותה מעיד על עומק המשבר."},
+{t:"politics",q:"למה דרש המעמד השלישי ״הצבעה לפי ראש״?",o:["כי בהצבעה לפי מעמד המיוחסים תמיד מנצחים 2 מול 1","כדי שהמלך יחליט לבד","כי רצה פחות נציגים","כדי לבטל את אספת המעמדות"],e:"המעמד השלישי הוא רוב העם, אבל בהצבעה לפי מעמד יש לו רק קול אחד."},
+{t:"politics",q:"איזו מהבאות הייתה דרישה של המעמד השלישי?",o:["הכפלת מספר הנציגים שלו","הגדלת זכויות האצולה","החזרת השלטון לאפיפיור","ביטול המעשר לטובת האצולה"],e:"דרישות נוספות: הצבעה לפי ראש, שוויון במסים, חוקה."},
+{t:"politics",q:"מי כינס את אספת המעמדות ב-1789?",o:["לואי ה-16","לואי ה-14","נפוליאון","קאלון"],e:"בגלל המשבר הכלכלי."},
+{t:"link",q:"איזה רעיון סותר את ריכוז הסמכויות בידי מלך צרפת?",o:["הפרדת רשויות","סובלנות דתית","העז לדעת","המצב הטבעי"],e:"המלך חוקק, ביצע ושפט לבד, וזה ההפך מהפרדת רשויות."},
+{t:"link",q:"איזה רעיון מנוגד ישירות לזכויות היתר של הכמורה והאצולה?",o:["הזכויות הטבעיות והשוויון בפני החוק","הפרדת רשויות","העז לדעת","הרצון הכללי של המלך"],e:"כל בני האדם נולדים עם אותן זכויות."},
+{t:"link",q:"איזה רעיון ערער על הכוח והמעמד המיוחד של הכנסייה הקתולית בצרפת?",o:["סובלנות דתית","הפרדת רשויות","ריבונות העם","הזכות לקניין"],e:"וולטר: לכל אדם הזכות להאמין לפי מצפונו."},
+{t:"link",q:"איך רעיון ריבונות העם חיזק את המעמד השלישי?",o:["המעמד השלישי הוא רוב העם, ולכן לפי הרעיון קולו צריך להכריע","הוא נתן למלך יותר כוח","הוא חיזק את הכנסייה","הוא ביטל את המסים"],e:"אם הסמכות מהעם, הרוב לא יכול להיות חסר השפעה."},
+{t:"imp",q:"מה המניע הכלכלי לאימפריאליזם?",o:["חומרי גלם ושווקים למוצרי התעשייה","הפצת הנצרות","יוקרה לאומית","הגירה"],e:"בעקבות המהפכה התעשייתית."},
+{t:"imp",q:"״משא האדם הלבן״ ו״המשימה המתרבתת״ שייכים למניע…",o:["אידאולוגי-תרבותי (תחושת עליונות)","כלכלי","דמוגרפי","טכנולוגי"],e:"האירופים ראו את עצמם כ״מתרבתים״ את העמים האחרים."}
+],
+
+open: [
+{t:"enl",q:"מהי נאורות? מי הם הנאורים? באיזו תקופה ואיפה הם פעלו?",p:["תנועה רעיונית (אינטלקטואלית)","התבונה היא הכלי המרכזי להבנת העולם ולשיפור החברה","המאה ה-18 (״עידן התבונה״)","אירופה, ובמרכזה צרפת (וגם אנגליה וגרמניה)","דוגמאות להוגים: קאנט, רוסו, לוק, וולטר, מונטסקייה"],m:"הנאורות היא תנועה רעיונית שהתפתחה באירופה במאה ה-18, ״עידן התבונה״. לפי הנאורים, האדם צריך להשתמש בתבונה כדי להבין את העולם, לבקר את הסדר הקיים ולשפר את החברה. הנאורים היו הוגי דעות, פילוסופים וסופרים, כמו קאנט, רוסו, לוק, וולטר ומונטסקייה. הם פעלו בעיקר בצרפת (פריז), וגם באנגליה ובגרמניה."},
+{t:"enl",q:"מיהו אדם נאור? מהו האדם האידיאלי לפי הנאורים?",p:["חושב באופן עצמאי","משתמש בתבונה","שואל שאלות ומטיל ספק בסמכות","סובלני כלפי דעות ואמונות שונות","משכיל ומאמין בקדמה"],m:"אדם נאור הוא אדם שמשתמש בתבונה שלו וחושב באופן עצמאי, בלי לסמוך באופן עיוור על סמכות כמו המלך או הכנסייה. הוא שואל שאלות, מטיל ספק ובוחן דברים בהיגיון. הוא סובלני כלפי דעות ואמונות שונות, משכיל ומאמין שאפשר לשפר את החברה. דוגמה לכך היא רובינזון קרוזו, שמסתדר בכוחות עצמו בעזרת השכל."},
+{t:"kant",q:"נתח את התעודה של קאנט ״מהי השכלה?״: מה הטענה המרכזית, ואיך היא מבטאת את רעיונות הנאורות?",p:["מי כתב: עמנואל קאנט, פילוסוף גרמני מתקופת הנאורות","השכלה = יציאת האדם מחוסר הבגרות שהוא עצמו אשם בה","הסיבה לתלות: עצלות ופחדנות, ולא חוסר שכל","״העז לדעת! אזור אומץ להשתמש בשכלך שלך״","קישור: תבונה וחשיבה ביקורתית כדרך לקידום האדם והחברה"],m:"את התעודה כתב עמנואל קאנט, פילוסוף גרמני מתקופת הנאורות. לדבריו, השכלה היא יציאת האדם מחוסר הבגרות שהוא עצמו אשם בה. חוסר בגרות הוא חוסר היכולת להשתמש בשכל בלי הדרכה של אחר. האדם אשם בכך בגלל עצלות ופחדנות, ולא בגלל שחסר לו שכל. לכן קאנט קורא: ״העז לדעת! אזור אומץ להשתמש בשכלך שלך״. הרעיון מבטא עיקרון מרכזי של הנאורות: שימוש בתבונה ובחשיבה ביקורתית ועצמאית, במקום לקבל רעיונות רק כי בעלי סמכות אמרו אותם."},
+{t:"rousseau",q:"מה משמעות המושג ״ריבונות העם״? מה מקור הסמכות של השלטון לפי רעיון זה, ומי מעניק לו את הזכות לשלוט?",p:["העם הוא הריבון, בעל הסמכות העליונה במדינה","מקור הסמכות הוא העם ולא המלך","העם (האזרחים) מעניק לשלטון את הזכות לשלוט","השלטון חייב לפעול למען טובת העם, לפי הרצון הכללי","אין הצדקה לשלטון מכוח זכות אלוהית או ירושה"],m:"ריבונות העם הוא רעיון של ז׳אן ז׳אק רוסו, שלפיו העם הוא הריבון, כלומר בעל הסמכות העליונה במדינה. מקור הסמכות של השלטון הוא העם ולא המלך, והשלטון מקבל את סמכותו מהאזרחים. לכן השלטון חייב לפעול לפי הרצון הכללי, כלומר לטובת הכלל. לפי רעיון זה אין הצדקה לכך שמלך ישלוט רק מכוח זכות אלוהית או ירושה."},
+{t:"rousseau",q:"הסבר את המושגים: מצב טבעי, אמנה חברתית, רצון כללי.",p:["מצב טבעי: לפני שהייתה חברה מאורגנת עם חוקים, ובני האדם חופשיים ועצמאיים","אמנה חברתית: הסכמה בין בני אדם ליצור חברה עם חוקים וכללים","באמנה כל אחד מוותר על הרצון האישי למען טובת הכלל","רצון כללי: האינטרסים המשותפים לכלל, מה שטוב לכולם ולא רק למלך או לקבוצה"],m:"מצב טבעי הוא המצב שבו בני אדם חיו לפני שהייתה חברה מסודרת עם חוקים. לפי רוסו בני האדם היו בו חופשיים ועצמאיים. אמנה חברתית היא הסכמה בין בני אדם להתאחד ולהקים חברה עם חוקים וכללים, שבה כל אחד מוותר על הרצון האישי שלו למען טובת הכלל. הרצון הכללי מבטא את האינטרסים המשותפים לכולם, כלומר מה שטוב לכלל ולא רק למלך או לקבוצה מסוימת."},
+{t:"rousseau",q:"כיצד רעיון ריבונות העם מנוגד לתפיסה שבתעודה ״על השליט האבסולוטי״ של בוסואה?",p:["בוסואה: סמכות המלך מאלוהים (זכות אלוהית)","בוסואה: המלך שליט מוחלט, אחראי רק בפני אלוהים, והנתינים חייבים לציית","רוסו: מקור הסמכות הוא העם","רוסו: השלטון פועל לטובת הכלל לפי הרצון הכללי","הניגוד: מי מקור הסמכות ובפני מי השליט אחראי"],m:"לפי בוסואה, המלך מקבל את סמכותו מאלוהים. הוא שליט מוחלט שאחראי רק בפני אלוהים, והנתינים חייבים לציית לו. לעומתו, לפי רעיון ריבונות העם של רוסו, מקור הסמכות הוא העם. השלטון מקבל את הזכות לשלוט מהאזרחים, וחייב לפעול לפי הרצון הכללי, לטובת הכלל. הניגוד הוא במקור הסמכות (אלוהים מול העם) ובשאלה בפני מי השליט אחראי: אצל בוסואה בפני אלוהים בלבד, ואצל רוסו בפני העם."},
+{t:"montesquieu",q:"מהו רעיון הפרדת הרשויות? אילו שלוש רשויות קיימות במדינה?",p:["רעיון של מונטסקייה","חלוקת סמכויות השלטון בין שלוש רשויות נפרדות","מחוקקת: חוקקת חוקים (כנסת)","מבצעת: מנהלת את המדינה ומבצעת את החוקים (ממשלה)","שופטת: עושה משפט לפי החוק (בתי משפט)"],m:"הפרדת הרשויות היא רעיון של שארל דה מונטסקייה, שלפיו יש לחלק את סמכויות השלטון בין שלוש רשויות נפרדות. הרשות המחוקקת מחוקקת את החוקים (בישראל: הכנסת). הרשות המבצעת מנהלת את המדינה ומבצעת את החוקים (הממשלה). הרשות השופטת עושה משפט לפי החוק (בתי המשפט). הרשויות מפקחות זו על זו ובולמות זו את זו."},
+{t:"montesquieu",q:"כיצד הפרדת רשויות מגבילה את כוחו של המלך?",p:["המלך לא יכול לחוקק, לבצע ולשפוט לבד","כל רשות מפקחת על האחרות (״לאזן ולבלום״)","מונעת ריכוז כוח בלתי מוגבל בידי אדם אחד","מונעת שלטון שרירותי ופגיעה בחירות"],m:"כאשר הסמכויות מחולקות בין שלוש רשויות, המלך כבר לא יכול גם לחוקק, גם לבצע וגם לשפוט בעצמו. כל רשות מפקחת על האחרות ובולמת אותן, ולכן אף אחד לא מחזיק בכוח בלתי מוגבל. כך נמנע שלטון שרירותי, והחירות של האזרחים נשמרת."},
+{t:"montesquieu",q:"מדוע חשוב לפזר את הכוח השלטוני בין כמה רשויות ולא לרכז את כולו בידי אדם אחד? תנו דוגמאות.",p:["ריכוז כוח מוביל לשלטון שרירותי ולעריצות","פיזור הכוח מגן על זכויות האזרחים ועל החירות","שלטון החוק: אף אחד לא מעל החוק","דוגמה: בית המשפט יכול לבטל החלטת ממשלה שנוגדת את החוק","דוגמה: הכנסת מאשרת תקציב ויכולה להפיל ממשלה באי-אמון"],m:"כשכל הכוח בידי אדם אחד, אין מי שיפקח עליו, והוא יכול לשלוט באופן שרירותי ולפגוע בזכויות האזרחים. כשהכוח מפוזר, כל רשות מפקחת על האחרות, ואף אחד לא עומד מעל החוק. לדוגמה, בישראל בית המשפט יכול לבטל החלטה של הממשלה שנוגדת את החוק, והכנסת מאשרת את התקציב של הממשלה ויכולה להפיל אותה בהצבעת אי-אמון."},
+{t:"voltaire",q:"מהי משמעות רעיון הסובלנות הדתית? מדוע התנגדו הוגי הנאורות לכפייה דתית?",p:["רעיון של וולטר","לכל אדם הזכות להאמין לפי מצפונו, גם אם אמונתו שונה","אין לכפות אמונה באמצעות כוח או סמכות","אמונה היא עניין של מצפון ותבונה אישיים","כפייה סותרת חירות, ורדיפות דתיות גרמו לסבל ולמלחמות"],m:"סובלנות דתית היא רעיון של וולטר, שלפיו לכל אדם צריכה להיות הזכות להאמין לפי מצפונו, גם אם אמונתו שונה מזו של אחרים, ואין לכפות אמונה בכוח או בסמכות. הוגי הנאורות התנגדו לכפייה דתית כי לדעתם אמונה היא עניין של מצפון ותבונה של כל אדם. כפייה סותרת את החירות ואת הזכות לחשוב באופן עצמאי, ורדיפות דתיות גרמו לסבל ולאי-צדק. בנוסף, הנאורים טענו שאין לקבל שום סמכות, גם לא של הכנסייה, בלי ביקורת."},
+{t:"locke",q:"מהן הזכויות הטבעיות? מדוע הן נקראות טבעיות? מה תפקיד השלטון ביחס אליהן?",p:["רעיון של ג׳ון לוק","הזכות לחיים, לחירות ולקניין","טבעיות: כל אדם נולד איתן מעצם היותו אדם, והשלטון לא נתן אותן","תפקיד השלטון: להגן על הזכויות","אם השלטון פוגע בזכויות, לעם יש זכות להתנגד לו ואף להחליפו"],m:"לפי ג׳ון לוק, כל אדם נולד עם זכויות טבעיות: הזכות לחיים, לחירות ולקניין. הן נקראות טבעיות כי הן שייכות לכל אדם מעצם היותו אדם, ולא ניתנו לו על ידי המלך או השלטון. לכן השלטון גם לא רשאי לקחת אותן. תפקיד השלטון הוא להגן על הזכויות האלה, והוא מקבל את סמכותו מהסכמת הנשלטים. אם השלטון פוגע בזכויות, יש לעם זכות להתנגד לו ואף להחליפו."},
+{t:"estates",q:"אילו מעמדות היו בצרפת ערב המהפכה? מה היו הזכויות והחובות של כל מעמד?",p:["מעמד ראשון: הכמורה, פטור מרוב המסים וגביית מעשר. חובות: שירותי דת, חינוך, עזרה לעניים","מעמד שני: האצולה, פטור מרוב המסים ומשרות בכירות. חובות: שירות למלך ובצבא","מעמד שלישי: כ-97% מהאוכלוסייה, כמעט בלי זכויות","המעמד השלישי נשא ברוב נטל המסים (למלך, מעשר, תשלומים לאצילים)"],m:"בצרפת היו שלושה מעמדות. המעמד הראשון היה הכמורה: היו לה זכויות יתר כמו פטור מרוב המסים, גביית מעשר ואדמות רבות, וחובותיה היו שירותי דת, חינוך ועזרה לעניים. המעמד השני היה האצולה: הייתה פטורה מרוב המסים, החזיקה במשרות הבכירות בצבא ובממשל, וחובתה הייתה לשרת את המלך, בעיקר בצבא. המעמד השלישי, כ-97% מהאוכלוסייה, כמעט לא היו לו זכויות, והוא נשא ברוב נטל המסים: מסים למלך, מעשר לכנסייה ותשלומים לאצילים."},
+{t:"estates",q:"מה היה הרכבו של המעמד השלישי? על פי מה נקבעו המעמדות בצרפת?",p:["בורגנות: סוחרים, בנקאים, עורכי דין, רופאים","עובדים עירוניים ובעלי מלאכה","איכרים, הרוב הגדול","המעמדות נקבעו לפי הלידה (ייחוס), ולא לפי כישרון או עושר"],m:"המעמד השלישי כלל את הבורגנות (סוחרים, בנקאים, עורכי דין ורופאים, חלקם עשירים ומשכילים), את העובדים העירוניים ובעלי המלאכה, ואת האיכרים, שהיו הרוב הגדול. המעמדות בצרפת נקבעו לפי הלידה: אדם נולד למעמד שלו ולא הגיע אליו בזכות כישרונו או עושרו. (לכמורה נכנסו לפי תפקיד דתי.)"},
+{t:"economy",q:"מה היו הגורמים למשבר הכלכלי בצרפת?",p:["חובות עצומים ממלחמות (כמו העזרה למלחמת העצמאות האמריקנית)","בזבוז בחצר המלוכה בוורסאי","שיטת מסים לא צודקת: המיוחסים פטורים, ולכן הכנסות המדינה נמוכות","יבול גרוע (1788), עליית מחירי הלחם ורעב"],m:"למשבר הכלכלי היו כמה גורמים. לצרפת היו חובות עצומים ממלחמות, בין השאר מהעזרה למלחמת העצמאות האמריקנית. חצר המלוכה בוורסאי בזבזה הרבה כסף. שיטת המסים לא הייתה צודקת: הכמורה והאצולה היו פטורות מרוב המסים, ולכן הכנסות המדינה היו נמוכות והנטל נפל על המעמד השלישי. בנוסף, יבול גרוע ב-1788 העלה את מחירי הלחם וגרם לרעב ולמצוקה."},
+{t:"economy",q:"מה הייתה הרפורמה של שר האוצר קאלון, ומדוע היא נדחתה?",p:["קאלון היה שר האוצר של לואי ה-16","הצעה: מס קרקע על כל בעלי הקרקעות, כולל האצולה והכמורה","כלומר ביטול חלק מהפטורים ממסים","נדחתה: המעמדות המיוחסים (באספת המכובדים) סירבו לוותר על זכויות היתר שלהם"],m:"קאלון, שר האוצר של לואי ה-16, ניסה לפתור את המשבר הכלכלי בעזרת רפורמה: מס קרקע שישלמו כל בעלי הקרקעות, כולל האצולה והכמורה, כלומר ביטול חלק מהפטורים ממסים. ההצעה נדחתה כי הוצגה לאספת המכובדים, שבה ישבו נציגי המעמדות המיוחסים, והם סירבו לוותר על הפטור ממסים ועל זכויות היתר שלהם."},
+{t:"politics",q:"מהי אספת המעמדות? מדוע התכנסה ב-1789?",p:["אסיפה של נציגי שלושת המעמדות שהמלך מכנס, בעיקר לאישור מסים","הצבעה לפי מעמד: קול אחד לכל מעמד","התכנסה בגלל המשבר הכלכלי","אחרי שהמיוחסים דחו את רפורמת קאלון ודרשו שרק אספת המעמדות תאשר מסים, לואי ה-16 כינס אותה"],m:"אספת המעמדות היא אסיפה של נציגי שלושת המעמדות, שהמלך יכול לכנס כדי להתייעץ איתה, בעיקר על מסים. כל מעמד הצביע כגוש אחד, כלומר קול אחד לכל מעמד. היא התכנסה ב-1789 בגלל המשבר הכלכלי: המעמדות המיוחסים דחו את הרפורמה של קאלון ודרשו שרק אספת המעמדות תאשר מסים חדשים, ולכן לואי ה-16 נאלץ לכנס אותה."},
+{t:"politics",q:"מדוע התכנסה האספה רק לאחר 175 שנה? על מה הדבר מעיד?",p:["הפעם הקודמת הייתה ב-1614","המלכים שלטו שלטון אבסולוטי ולא נזקקו להתייעץ עם נציגים","מעיד על כוחה של המלוכה האבסולוטית","כינוס האספה מעיד על עומק המשבר"],m:"אספת המעמדות לא התכנסה מאז 1614, כי מלכי צרפת שלטו שלטון אבסולוטי: הם קיבלו החלטות לבד ולא היו צריכים להתייעץ עם נציגי העם. הדבר מעיד על כוחה של המלוכה האבסולוטית. העובדה שלואי ה-16 נאלץ לכנס אותה ב-1789 מעידה על עומק המשבר הכלכלי, שהמלך לא הצליח לפתור לבד."},
+{t:"politics",q:"מה דרשו בני המעמד השלישי באספת המעמדות? הצג 2 דרישות.",p:["הכפלת מספר הנציגים של המעמד השלישי, כי הוא רוב העם","הצבעה לפי ראש ולא לפי מעמד, כדי שהמיוחסים לא ינצחו 2 מול 1","(אפשר גם) שוויון במסים וביטול זכויות היתר","(אפשר גם) חוקה שתגביל את המלך"],m:"דרישה ראשונה: הכפלת מספר הנציגים של המעמד השלישי, כי הוא רוב העם (כ-97%) ומגיע לו ייצוג מתאים. דרישה שנייה: הצבעה לפי ראש, כלומר כל נציג קול אחד, ולא לפי מעמד. בהצבעה לפי מעמד, הכמורה והאצולה היו מנצחות תמיד 2 מול 1, למרות שהן מיעוט קטן."},
+{t:"link",q:"לפני המהפכה שלט בצרפת מלך אבסולוטי שטען שסמכותו ניתנה לו מאלוהים. כיצד רעיון ריבונות העם ערער על הלגיטימיות של שלטונו?",p:["המצב: המלך טען לזכות אלוהית ושלט לבד","הרעיון (רוסו): מקור הסמכות הוא העם","לכן שלטון שלא קיבל את סמכותו מהעם אינו לגיטימי","השלטון צריך לפעול לטובת הכלל ולא לטובת המלך"],m:"מלך צרפת טען שסמכותו ניתנה לו מאלוהים, ולכן שלט לבד בלי להתחשב בעם. לפי רעיון ריבונות העם של רוסו, מקור הסמכות הוא העם, והשלטון מקבל ממנו את הזכות לשלוט. לכן שלטון שלא קיבל את סמכותו מהעם ולא פועל לטובת הכלל אינו לגיטימי. כך הרעיון ערער על הבסיס שעליו עמד השלטון של המלך."},
+{t:"link",q:"בצרפת התקיימה חברה של שלושה מעמדות, והמעמד השלישי (רוב האוכלוסייה) היה בעל ייצוג מוגבל. כיצד רעיון ריבונות העם יכול היה לחזק את דרישותיו לשינוי?",p:["המצב: המעמד השלישי הוא כ-97% אבל בעל קול אחד מתוך 3","הרעיון: העם הוא הריבון","המעמד השלישי הוא רוב העם, ולכן קולו צריך להכריע","הצדקה לדרישות: הכפלת נציגים והצבעה לפי ראש"],m:"המעמד השלישי היה רוב העם, אבל באספת המעמדות היה לו קול אחד בלבד מול שני המעמדות המיוחסים. לפי רעיון ריבונות העם, העם הוא הריבון ובעל הסמכות העליונה. אם רוב העם הוא המעמד השלישי, הקול שלו צריך להכריע. כך הרעיון נתן הצדקה לדרישות שלו להכפיל את מספר הנציגים ולהצביע לפי ראש."},
+{t:"link",q:"כיצד ריכוז כל סמכויות השלטון בידי המלך בצרפת לפני המהפכה מנוגד לרעיון הפרדת הרשויות?",p:["המצב: המלך חוקק, ביצע ושפט לבד","הרעיון (מונטסקייה): חלוקה לשלוש רשויות נפרדות שמפקחות זו על זו","הסתירה: אצל המלך כל הכוח במקום אחד ואין פיקוח","התוצאה: שלטון שרירותי ופגיעה בחירות"],m:"לפני המהפכה המלך החזיק בכל הסמכויות: הוא קבע חוקים, ניהל את המדינה ושפט. לפי מונטסקייה, יש לחלק את הסמכויות בין שלוש רשויות נפרדות (מחוקקת, מבצעת ושופטת) שמפקחות זו על זו. בצרפת לא היה מי שיבלום את המלך, וזה בדיוק המצב שמונטסקייה הזהיר ממנו: ריכוז כוח שמוביל לשלטון שרירותי ולפגיעה בחירות האזרחים."},
+{t:"link",q:"כיצד יישום רעיון הפרדת הרשויות יכול היה לשנות את מבנה השלטון בצרפת ולהגביל את כוחו של המלך?",p:["הקמת רשות מחוקקת נבחרת (אספה) שתחוקק במקום המלך","בתי משפט עצמאיים שישפטו לפי החוק","המלך היה נשאר רק עם הסמכות המבצעת","הרשויות מפקחות זו על זו ומגבילות את המלך"],m:"אם היו מיישמים את הפרדת הרשויות, החוקים היו נקבעים על ידי רשות מחוקקת, למשל אספה של נציגי העם, ולא על ידי המלך. בתי משפט עצמאיים היו שופטים לפי החוק, והמלך היה נשאר בעיקר עם הסמכות לבצע את החוקים. כל רשות הייתה מפקחת על האחרות, וכך המלך כבר לא היה שליט מוחלט."},
+{t:"link",q:"בצרפת שלפני המהפכה נהנו המעמדות העליונים מזכויות יתר ומפטורים ממסים, בעוד שהמעמד השלישי נשא ברוב נטל המסים. כיצד מצב זה מנוגד לרעיון הזכויות הטבעיות והשוויון בפני החוק?",p:["המצב: לכמורה ולאצולה זכויות יתר ופטור, והמעמד השלישי משלם","הרעיון (לוק): כל אדם נולד עם אותן זכויות טבעיות","לכן כולם שווים בפני החוק","הסתירה: הזכויות נקבעו לפי לידה ולא באופן שווה לכולם"],m:"בצרפת הכמורה והאצולה נהנו מזכויות יתר, כמו פטור ממסים ומשרות בכירות, רק בגלל המעמד שבו נולדו, בזמן שהמעמד השלישי שילם את רוב המסים. לפי ג׳ון לוק, כל אדם נולד עם אותן זכויות טבעיות מעצם היותו אדם, ולכן כולם צריכים להיות שווים בפני החוק. חברה שבה הזכויות נקבעות לפי לידה סותרת לגמרי את הרעיון הזה."},
+{t:"link",q:"כיצד רעיון הזכויות הטבעיות יכול היה לעודד את בני המעמד השלישי לדרוש שינוי במצבם?",p:["כל אדם נולד עם זכויות: חיים, חירות, קניין","הזכויות לא ניתנו על ידי השלטון, ולכן מגיעות גם למעמד השלישי","תפקיד השלטון להגן על הזכויות, ושלטון שפוגע בהן מאבד את הלגיטימיות","לעם זכות להתנגד לשלטון כזה ואף להחליפו, וזו הצדקה למאבק"],m:"לפי רעיון הזכויות הטבעיות, כל אדם, גם איכר או בורגני, נולד עם זכויות לחיים, לחירות ולקניין, ואלה לא ניתנו לו על ידי המלך. בני המעמד השלישי יכלו להבין שמגיע להם שוויון, ושהשלטון, שתפקידו להגן על הזכויות, פוגע בהן (למשל במסים הכבדים שפגעו בקניין שלהם). לפי לוק, לעם יש זכות להתנגד לשלטון כזה ואף להחליפו. זה נתן להם הצדקה לדרוש שינוי."},
+{t:"link",q:"בצרפת שלפני המהפכה היה לכנסייה הקתולית כוח רב והשפעה על החברה והמדינה. כיצד ערער רעיון הסובלנות הדתית על מעמדה ועל כוחה של הכנסייה?",p:["המצב: לכנסייה כוח, רכוש, מעשר ופטור ממסים, והשפעה על המדינה","הרעיון (וולטר): לכל אדם הזכות להאמין לפי מצפונו","אם אין לכפות אמונה, אין הצדקה לכוח ולכפייה של הכנסייה","הנאורים: אין לקבל סמכות דתית ללא ביקורת"],m:"לכנסייה הקתולית בצרפת היו כוח רב, אדמות, זכות לגבות מעשר ופטור ממסים, והיא השפיעה מאוד על המדינה. לפי וולטר, לכל אדם הזכות להאמין לפי מצפונו, ואין לכפות אמונה בכוח או בסמכות. אם כל אחד רשאי להאמין במה שהוא רוצה, אין הצדקה לכך שהכנסייה תכפה את אמונתה ותחזיק במעמד מיוחד. כך הרעיון ערער על הכוח של הכנסייה ועל זכויות היתר שלה."},
+{t:"link",q:"כיצד השתלבה הדרישה לחופש אמונה ולצמצום הכפייה הדתית בשאיפה לשינוי הסדר החברתי והפוליטי בצרפת?",p:["הכנסייה הייתה חלק מהסדר הישן (המעמד הראשון, עם זכויות יתר)","חופש אמונה הוא חלק מהחירות ומזכויות האדם","צמצום כוח הכנסייה פוגע גם בזכויות היתר ובאי-השוויון","השאיפה: חברה חופשית ושוויונית שבה אף מוסד לא כופה דבר"],m:"הכנסייה הייתה חלק מרכזי בסדר הישן בצרפת: היא הייתה המעמד הראשון, עם זכויות יתר, והיא תמכה במלוכה האבסולוטית. הדרישה לחופש אמונה הייתה חלק מהדרישה הכללית לחירות ולזכויות אדם. צמצום הכפייה הדתית וכוח הכנסייה פגע גם בזכויות היתר ובאי-השוויון. לכן הדרישה לחופש דת השתלבה בשאיפה הרחבה להקים חברה חופשית ושוויונית במקום הסדר הישן."},
+{t:"imp",q:"מנה והסבר שלושה מניעים לאימפריאליזם.",p:["כלכלי: חומרי גלם, שווקים והשקעות","מדיני-לאומי: יוקרה, תחרות בין מעצמות, בסיסים אסטרטגיים","אידאולוגי-תרבותי: תחושת עליונות, ״משימה מתרבתת״","דתי: הפצת הנצרות ע״י מיסיונרים"],m:"מניע כלכלי: המעצמות חיפשו חומרי גלם לתעשייה ושווקים חדשים למכירת המוצרים שלהן. מניע מדיני-לאומי: שליטה במושבות הביאה יוקרה לאומית ויתרון בתחרות בין המעצמות, ושימשה כבסיסים אסטרטגיים. מניע אידאולוגי-תרבותי: האירופים חשו עליונות וראו את עצמם בשליחות ״לתרבת״ עמים אחרים (״משא האדם הלבן״)."}
+],
+
+cards: [
+["enl","מהי נאורות?","תנועה רעיונית באירופה במאה ה-18 (״עידן התבונה״): להשתמש בתבונה כדי להבין את העולם ולשפר את החברה."],
+["enl","מי הם חמשת הוגי הנאורות שצריך לדעת?","קאנט, רוסו, לוק, וולטר, מונטסקייה"],
+["enl","איפה ומתי פעלו הנאורים?","במאה ה-18 במערב אירופה, ובמרכזה צרפת (פריז), וגם באנגליה ובגרמניה."],
+["enl","מיהו ״אדם נאור״?","חושב בעצמו, משתמש בתבונה, מטיל ספק בסמכות, סובלני, משכיל ומאמין בקדמה."],
+["enl","המסר המשותף לכל הנאורים","האדם הוא יצור תבוני ובעל זכויות, ואין לקבל סמכות שלטונית או דתית ללא ביקורת."],
+["enl","״רובינזון קרוזו״","ספר של דניאל דפו (1719): אדם ששורד לבד בעזרת שכלו. סמל לאדם העצמאי והתבוני."],
+["enl","״אמיל״","ספר של רוסו (1762) על חינוך לפי הטבע ומתוך התנסות."],
+["enl","מה פירוש ״קדמה״ אצל הנאורים?","האמונה שאפשר לשפר את האדם ואת החברה בעזרת התבונה."],
+["kant","קאנט – הרעיון המרכזי","״העז לדעת! אזור אומץ להשתמש בשכלך שלך״"],
+["kant","קאנט – המסר החשוב לזכור","האדם צריך לחשוב בעצמו ולהשתמש בתבונתו."],
+["kant","מהי השכלה לפי קאנט?","יציאת האדם מחוסר הבגרות שהוא עצמו אשם בה. חוסר בגרות = לא להשתמש בשכל בלי הדרכה של אחר."],
+["kant","למה האדם ״אשם בעצמו״ לפי קאנט?","כי הסיבה היא עצלות ופחדנות, כלומר חוסר אומץ, ולא חוסר שכל."],
+["kant","איזה עיקרון מבטא ״העז לדעת״?","השימוש בתבונה ובחשיבה ביקורתית כדרך לקידום האדם והחברה."],
+["rousseau","רוסו – הרעיון המרכזי","ריבונות העם"],
+["rousseau","רוסו – המסר החשוב לזכור","מקור הסמכות השלטונית הוא העם."],
+["rousseau","מצב טבעי","המצב לפני שהייתה חברה מאורגנת עם חוקים. לפי רוסו, בני האדם בו חופשיים ועצמאיים."],
+["rousseau","אמנה חברתית","הסכמה בין בני אדם ליצור חברה עם חוקים. כל אחד מוותר על רצונו האישי למען טובת הכלל."],
+["rousseau","רצון כללי","האינטרסים המשותפים לכלל, מה שטוב לכולם ולא רק למלך או לקבוצה מסוימת."],
+["rousseau","ריבונות העם","העם הוא בעל הסמכות העליונה. השלטון מקבל ממנו את סמכותו ופועל לטובתו."],
+["rousseau","בוסואה – ״על השליט האבסולוטי״","סמכות המלך מאלוהים, המלך שליט מוחלט, אחראי רק בפני אלוהים, והנתינים חייבים לציית."],
+["rousseau","מוצאו וספרו של רוסו","הוגה צרפתי-שווייצרי, ״האמנה החברתית״ (1762)."],
+["montesquieu","מונטסקייה – הרעיון המרכזי","הפרדת רשויות"],
+["montesquieu","מונטסקייה – המסר החשוב לזכור","יש לחלק ולהגביל את כוח השלטון כדי למנוע ניצול לרעה של סמכותו."],
+["montesquieu","שלוש הרשויות ותפקידן","מחוקקת: חוקקת חוקים (כנסת). מבצעת: מנהלת ומבצעת (ממשלה). שופטת: שופטת לפי החוק (בתי משפט)."],
+["montesquieu","״לאזן ולבלום״","הרשויות מפקחות זו על זו כדי למנוע ריכוז כוח בלתי מוגבל."],
+["montesquieu","ספרו של מונטסקייה","״רוח החוקים״ (1748)"],
+["voltaire","וולטר – הרעיון המרכזי","סובלנות דתית"],
+["voltaire","וולטר – המסר החשוב לזכור","יש לכבד את זכותו של כל אדם להאמין לפי מצפונו."],
+["voltaire","מדוע הנאורים התנגדו לכפייה דתית?","אמונה היא עניין של מצפון ותבונה, כפייה סותרת חירות, ורדיפות דתיות גרמו לסבל."],
+["voltaire","וולטר ביקר את…","כוחה של הכנסייה וחוסר הסובלנות הדתית. הוא הדגיש חופש מחשבה וביטוי."],
+["locke","לוק – הרעיון המרכזי","הזכויות הטבעיות"],
+["locke","לוק – המסר החשוב לזכור","לכל אדם זכויות מלידה, והשלטון חייב להגן עליהן."],
+["locke","מהן הזכויות הטבעיות?","הזכות לחיים, לחירות ולקניין."],
+["locke","למה ״טבעיות״?","שייכות לכל אדם מעצם היותו אדם. השלטון לא נתן אותן ולכן לא יכול לקחת אותן."],
+["locke","מה מותר לעם אם השלטון פוגע בזכויות?","להתנגד לשלטון ואף להחליפו (השלטון מקבל סמכותו מהסכמת הנשלטים)."],
+["estates","מעמד ראשון","הכמורה: פטור מרוב המסים, גביית מעשר, אדמות רבות."],
+["estates","מעמד שני","האצולה: פטור מרוב המסים, משרות בכירות בצבא ובממשל."],
+["estates","מעמד שלישי","כ-97% מהעם: בורגנות, עובדים עירוניים, איכרים. נשאו ברוב נטל המסים."],
+["estates","על פי מה נקבעו המעמדות?","על פי הלידה (ייחוס), ולא לפי כישרון או עושר."],
+["estates","בורגנות","סוחרים, בנקאים, עורכי דין, רופאים. חלק מהמעמד השלישי, עשירים ומשכילים אבל בלי זכויות פוליטיות."],
+["estates","זכויות יתר","פריבילגיות של הכמורה והאצולה: פטור ממסים ומשרות בכירות."],
+["economy","גורמי המשבר הכלכלי","חובות ממלחמות, בזבוז בחצר, מסים לא צודקים (העשירים פטורים), יבול גרוע ועליית מחירי הלחם."],
+["economy","רפורמת קאלון","מס קרקע על כל בעלי הקרקעות, גם אצולה וכמורה."],
+["economy","למה נדחתה רפורמת קאלון?","המעמדות המיוחסים (באספת המכובדים) סירבו לוותר על הפטור ממסים."],
+["economy","רפורמה","שינוי ותיקון של מצב קיים בלי להפיל את המשטר."],
+["politics","אספת המעמדות","אסיפת נציגי שלושת המעמדות, בעיקר לאישור מסים. קול אחד לכל מעמד."],
+["politics","מתי ולמה התכנסה?","מאי 1789, בגלל המשבר הכלכלי. לואי ה-16 כינס אותה."],
+["politics","175 שנה – על מה זה מעיד?","מאז 1614 המלכים שלטו באופן אבסולוטי ולא התייעצו עם העם. הכינוס מעיד על עומק המשבר."],
+["politics","2 דרישות של המעמד השלישי","1. הכפלת מספר הנציגים. 2. הצבעה לפי ראש ולא לפי מעמד."],
+["link","ריבונות העם מול המלך האבסולוטי","המלך טען לסמכות מאלוהים, ורוסו אמר שהסמכות מהעם. לכן המלך אינו לגיטימי בלי העם."],
+["link","זכויות טבעיות מול זכויות יתר","כולם נולדים שווים, ולכן פטור ממסים לפי לידה סותר שוויון בפני החוק."],
+["imp","מניעים לאימפריאליזם","כלכלי, מדיני-לאומי, אידאולוגי-תרבותי, דתי, דמוגרפי."]
+],
+
+match: [
+{id:"thinkers",name:"הוגה ← רעיון",pairs:[["עמנואל קאנט","העז לדעת"],["ז׳אן ז׳אק רוסו","ריבונות העם"],["ג׳ון לוק","הזכויות הטבעיות"],["וולטר","סובלנות דתית"],["מונטסקייה","הפרדת רשויות"],["בוסואה","סמכות המלך מאלוהים"]]},
+{id:"messages",name:"הוגה ← המסר לזכור",pairs:[["קאנט","האדם צריך לחשוב בעצמו ולהשתמש בתבונתו"],["רוסו","מקור הסמכות השלטונית הוא העם"],["לוק","לכל אדם זכויות מלידה, והשלטון חייב להגן עליהן"],["וולטר","יש לכבד את זכותו של כל אדם להאמין לפי מצפונו"],["מונטסקייה","יש לחלק ולהגביל את כוח השלטון"]]},
+{id:"rousseau",name:"מושגים של רוסו",pairs:[["מצב טבעי","לפני חברה מאורגנת, ובני האדם חופשיים ועצמאיים"],["אמנה חברתית","הסכמה ליצור חברה עם חוקים"],["רצון כללי","מה שטוב לכולם ולא רק למלך"],["ריבונות העם","העם הוא בעל הסמכות העליונה"]]},
+{id:"powers",name:"שלוש הרשויות",pairs:[["הרשות המחוקקת","חוקקת חוקים (הכנסת)"],["הרשות המבצעת","מנהלת את המדינה ומבצעת חוקים (הממשלה)"],["הרשות השופטת","עושה משפט לפי החוק (בתי המשפט)"]]},
+{id:"france",name:"צרפת ערב המהפכה",pairs:[["הכמורה","המעמד הראשון"],["האצולה","המעמד השני"],["הבורגנות והאיכרים","המעמד השלישי"],["קאלון","מס קרקע גם על המיוחסים"],["אספת המעמדות","התכנסה ב-1789 אחרי 175 שנה"],["הצבעה לפי ראש","דרישה של המעמד השלישי"]]}
+]
+};
+
+</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.lang = "he";
+  document.documentElement.dir = "rtl";
+
+  /* ================= state ================= */
+  const KEY = "or-hatvuna-2911-v2";
+  const S = Object.assign(
+    { name: "", onboarded: false, theme: "auto", known: {}, learned: {}, drafts: {}, checks: {}, best: 0, days: [], quizzes: 0, lastTopic: null },
+    (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
+  );
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const studied = () => { const t = today(); if (!S.days.includes(t)) { S.days.push(t); S.days = S.days.slice(-60); } save(); };
+  function streak() {
+    const set = new Set(S.days); let n = 0; const d = new Date();
+    if (!set.has(today())) d.setDate(d.getDate() - 1);
+    while (set.has(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`)) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function applyTheme() { if (S.theme === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", S.theme); }
+  applyTheme();
+
+  /* ================= helpers ================= */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  const reduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const P = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    exam: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    cards: '<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
+    quiz: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    link: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    gear: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    back: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    fwd: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3 0 1.66 1.34 3 2.5 3z"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    flip: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>',
+    star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    play: '<path d="m6 3 14 9-14 9z"/>',
+    alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'
+  };
+  const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+  const LOGO = (size = 40) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#16204a"/><path d="M14 46c6-3 12-3 18 0 6-3 12-3 18 0v6c-6-3-12-3-18 0-6-3-12-3-18 0z" fill="#e9ecf7"/><path d="M32 46V52" stroke="#16204a" stroke-width="1.5"/><g class="flame-anim"><path d="M32 10c6 7 10 12 10 18a10 10 0 0 1-20 0c0-4 2-7 4-9 0 4 2 6 4 6-1-5 0-10 2-15z" fill="#f2b134"/><path d="M32 24c3 3 4 5 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#fff3d4"/></g></svg>`;
+
+  const T = Object.fromEntries(DATA.topics.map((t, i) => [t.id, Object.assign(t, { n: i + 1 })]));
+  DATA.cards = DATA.cards.map((c, i) => (Array.isArray(c) ? { id: "c" + i, t: c[0], q: c[1], a: c[2] } : c));
+  DATA.open.forEach((o, i) => (o.id = "o" + i));
+  const EXAM = new Date(2026, 10, 29, 8, 0, 0);
+
+  function progress() {
+    const L = DATA.topics.filter((t) => S.learned[t.id]).length / DATA.topics.length;
+    const K = DATA.cards.filter((c) => S.known[c.id] === true).length / DATA.cards.length;
+    const O = DATA.open.filter((o) => (S.checks[o.id] || []).filter(Boolean).length >= Math.ceil(o.p.length * 0.6)).length / DATA.open.length;
+    return Math.round((L * 0.35 + K * 0.3 + (S.best / 100) * 0.2 + O * 0.15) * 100);
+  }
+  function countdown() {
+    const ms = EXAM - new Date();
+    if (ms <= 0) return "המבחן היום. בהצלחה!";
+    const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5);
+    if (d === 0) return `עוד ${h} שעות למבחן`;
+    return `עוד ${d === 1 ? "יום" : d + " ימים"} ו-${h} שעות למבחן`;
+  }
+
+  /* ================= UI primitives ================= */
+  function toast(msg) {
+    $$(".toast").forEach((t) => t.remove());
+    const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+  function sheet(html, onMount) {
+    closeSheet();
+    const scrim = document.createElement("div"); scrim.className = "scrim";
+    const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
+    sh.innerHTML = `<div class="grab"></div><div class="in">${html}</div>`;
+    scrim.onclick = closeSheet; document.body.append(scrim, sh);
+    onMount && onMount(sh);
+    const f = sh.querySelector("button,input,select"); f && f.focus();
+    return sh;
+  }
+  function closeSheet() { $$(".scrim,.sheet").forEach((e) => e.remove()); }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+  function confirmSheet(title, text, yes, onYes) {
+    sheet(`<h2>${esc(title)}</h2><p class="muted" style="margin:0">${esc(text)}</p><div class="btnrow"><button class="btn ghost" data-a="no">ביטול</button><button class="btn bad" data-a="yes">${esc(yes)}</button></div>`, (sh) => {
+      sh.querySelector('[data-a="no"]').onclick = closeSheet;
+      sh.querySelector('[data-a="yes"]').onclick = () => { closeSheet(); onYes(); };
+    });
+  }
+  function confetti() {
+    if (reduce()) return;
+    const c = document.createElement("canvas"); c.className = "confetti"; document.body.appendChild(c);
+    const x = c.getContext("2d"), W = (c.width = innerWidth), H = (c.height = innerHeight);
+    const cols = ["#f2b134", "#16204a", "#c81e3a", "#ffffff", "#f7c04f"];
+    const ps = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - 0.5) * 80, y: H * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6, s: (Math.random() - 0.5) * 0.3 }));
+    let f = 0;
+    (function loop() {
+      x.clearRect(0, 0, W, H);
+      ps.forEach((p) => { p.vy += 0.38; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.a += p.s; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+      if (++f < 110) requestAnimationFrame(loop); else c.remove();
+    })();
+  }
+
+  /* ================= router ================= */
+  const TABS = [
+    { id: "home", label: "בית", icon: "home" },
+    { id: "topics", label: "נושאים", icon: "book" },
+    { id: "practice", label: "תרגול", icon: "zap" },
+    { id: "exam", label: "מבחן דמה", icon: "exam" }
+  ];
+  const PARENT = { cards: "practice", quiz: "practice", match: "practice", open: "practice", topic: "topics" };
+  let current = "home", cleanup = [];
+  function tabsHTML() { return TABS.map((t) => `<button class="tab" data-go="${t.id}"><span class="pill">${ic(t.icon)}</span><span>${t.label}</span></button>`).join(""); }
+  $("#tabs").innerHTML = tabsHTML(); $("#rail-tabs").innerHTML = tabsHTML(); $("#rail-logo").innerHTML = LOGO(36);
+  $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+
+  const SCREENS = {};
+  function go(name, opts = {}, isBack = false) {
+    let [base, arg] = name.split("-");
+    if (base === "topic") opts.topic = arg && T[arg] ? arg : opts.topic || DATA.topics[0].id;
+    if (!SCREENS[base]) base = "home";
+    cleanup.forEach((f) => f()); cleanup = [];
+    closeSheet(); $$(".fbsheet").forEach((e) => e.remove());
+    current = base;
+    const tab = PARENT[base] || base;
+    $$("[data-go]").forEach((b) => b.setAttribute("aria-current", b.dataset.go === tab ? "page" : "false"));
+    const scr = $("#screen");
+    scr.className = "screen"; void scr.offsetWidth; scr.className = "screen enter" + (isBack ? " back" : "");
+    scr.innerHTML = "";
+    SCREENS[base](scr, opts);
+    const hash = base === "topic" ? "topic-" + opts.topic : base;
+    if (location.hash.slice(1) !== hash) { try { history.replaceState(null, "", "#" + hash); } catch (e) {} }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== current) go(h); });
+  const onScroll = () => { const tb = $(".topbar"); if (tb) tb.classList.toggle("scrolled", window.scrollY > 4); };
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  function topbar(title, backTo, right = "") {
+    return `<header class="topbar"><div class="inner">
+      ${backTo ? `<button class="iconbtn" data-back="${backTo}" aria-label="חזרה">${ic("back")}</button>` : ""}
+      <h1>${esc(title)}</h1>${right}</div></header>`;
+  }
+  function wireBack(root) { $$("[data-back]", root).forEach((b) => (b.onclick = () => go(b.dataset.back, {}, true))); }
+
+  /* ================= HOME ================= */
+  SCREENS.home = (root) => {
+    const pct = progress(), C = 2 * Math.PI * 56;
+    const nextT = DATA.topics.find((t) => !S.learned[t.id]) || DATA.topics[0];
+    const known = DATA.cards.filter((c) => S.known[c.id] === true).length;
+    const learned = DATA.topics.filter((t) => S.learned[t.id]).length;
+    const st = streak();
+    const hr = new Date().getHours();
+    const greet = hr < 12 ? "בוקר טוב" : hr < 18 ? "צהריים טובים" : "ערב טוב";
+    root.innerHTML = `
+      <section class="hero"><div class="inner">
+        <div class="topline">
+          <span class="hello">${greet}${S.name ? `, <b>${esc(S.name)}</b>` : ""}</span>
+          <button class="iconbtn" id="open-settings" aria-label="הגדרות">${ic("gear")}</button>
+        </div>
+        <div class="lightbox">
+          <div class="ring" role="img" aria-label="התקדמות ${pct} אחוז">
+            <svg viewBox="0 0 132 132"><circle class="track" cx="66" cy="66" r="56" fill="none" stroke-width="12"/>
+            <circle class="glow" cx="66" cy="66" r="56" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+            <div class="label"><div><b class="num">${pct}%</b><small>אור</small></div></div>
+          </div>
+          <div>
+            <h2>${pct >= 85 ? "אתה מוכן למבחן" : pct >= 40 ? "האור מתחזק" : "כל נושא מוסיף אור"}</h2>
+            <p>${pct >= 85 ? "עוד מבחן דמה אחד, וזהו." : "לומדים נושא, מתרגלים, והטבעת מתמלאת. ב-100% אתה מוכן."}</p>
+          </div>
+        </div>
+        <div class="herochips">
+          <span class="chip hot">${ic("calendar")}<span id="cd">${countdown()}</span></span>
+          ${st ? `<span class="chip">${ic("flame")}${st} ${st === 1 ? "יום" : "ימים"} ברצף</span>` : ""}
+          <span class="chip">${ic("book")}${learned}/${DATA.topics.length} נושאים</span>
+        </div>
+      </div></section>
+      <div class="inner stack" style="margin-top:18px">
+        <button class="card continue" id="continue">
+          <span class="badge">${nextT.n}</span>
+          <span class="t"><small>${learned === DATA.topics.length ? "חזרה על נושא" : "הנושא הבא בדרך"}</small><b>${esc(nextT.title)}</b></span>
+          ${ic("fwd")}
+        </button>
+        <div class="section-h"><h2>תרגול</h2></div>
+        <div class="modes">
+          ${modeBtn("quick", "zap", "תרגול מהיר", "5 שאלות, 2 דקות")}
+          ${modeBtn("cards", "cards", "כרטיסיות", `${known} מתוך ${DATA.cards.length} ידועות`)}
+          ${modeBtn("quiz", "quiz", "חידון", S.best ? `שיא: ${S.best}%` : `${DATA.mcq.length} שאלות`)}
+          ${modeBtn("match", "link", "משחק התאמה", "הוגה, רעיון, מושג")}
+        </div>
+        <button class="card continue" data-mode="exam">
+          <span class="badge" style="background:var(--night);color:var(--gold)">${ic("exam")}</span>
+          <span class="t"><small>45 דקות, כמו במבחן האמיתי</small><b>מבחן דמה</b></span>${ic("fwd")}
+        </button>
+      </div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { const g = $(".ring .glow", root); if (g) g.style.strokeDashoffset = C * (1 - pct / 100); }));
+    $("#continue").onclick = () => go("topic-" + nextT.id);
+    $("#open-settings").onclick = settings;
+    $$("[data-mode]", root).forEach((b) => (b.onclick = () => b.dataset.mode === "quick" ? go("quiz", { quick: true }) : go(b.dataset.mode)));
+    const iv = setInterval(() => { const e = $("#cd"); if (e) e.textContent = countdown(); }, 60e3);
+    cleanup.push(() => clearInterval(iv));
+  };
+  const modeBtn = (id, icon, title, sub) => `<button class="mode" data-mode="${id}"><span class="ico">${ic(icon)}</span><b>${title}</b><small>${sub}</small></button>`;
+
+  /* ================= SETTINGS ================= */
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+  function settings() {
+    const standalone = window.matchMedia && matchMedia("(display-mode: standalone)").matches;
+    sheet(`
+      <h2>הגדרות</h2>
+      <label class="field">השם שלך<input id="set-name" value="${esc(S.name)}" maxlength="24" autocomplete="given-name"></label>
+      <div class="field">מראה
+        <div class="seg" role="group" aria-label="מראה">
+          ${[["auto", "לפי המכשיר"], ["light", "בהיר"], ["dark", "כהה"]].map(([v, l]) => `<button data-theme-set="${v}" aria-pressed="${S.theme === v}">${l}</button>`).join("")}
+        </div>
+      </div>
+      <div class="card" style="box-shadow:none;background:var(--paper)">
+        <b style="display:flex;gap:8px;align-items:center">${ic("download")} התקנה כאפליקציה</b>
+        ${standalone ? `<p class="muted" style="margin:.4rem 0 0">האפליקציה כבר מותקנת אצלך.</p>` :
+          deferredPrompt ? `<p class="muted" style="margin:.4rem 0 .8rem">מוסיף אייקון למסך הבית, ופותח במסך מלא גם בלי אינטרנט.</p><button class="btn gold block" id="do-install">התקן עכשיו</button>` :
+          `<ul class="muted" style="margin:.5rem 0 0;padding-inline-start:1.1rem;line-height:1.7">
+            <li><b>אייפון:</b> בספארי לוחצים על כפתור השיתוף, ואז ״הוספה למסך הבית״.</li>
+            <li><b>אנדרואיד:</b> בכרום פותחים את התפריט ⋮, ואז ״התקנת אפליקציה״.</li>
+            <li><b>מחשב:</b> בכרום או באדג׳ לוחצים על אייקון ההתקנה בשורת הכתובת.</li></ul>`}
+      </div>
+      <button class="btn ghost" id="reset">${ic("alert")} איפוס כל ההתקדמות</button>
+      <p class="muted" style="margin:0;font-size:.85rem">החומר נבנה מדף החזרה, מסיכום ״חמשת הוגי הנאורות״, מטבלת הסיכום ומהלוח בכיתה. ההתקדמות נשמרת רק במכשיר הזה.</p>
+      <button class="btn block" id="close-set">סיום</button>`, (sh) => {
+      $("#set-name", sh).oninput = (e) => { S.name = e.target.value.trim(); save(); };
+      $$("[data-theme-set]", sh).forEach((b) => (b.onclick = () => { S.theme = b.dataset.themeSet; save(); applyTheme(); $$("[data-theme-set]", sh).forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+      const inst = $("#do-install", sh);
+      if (inst) inst.onclick = async () => { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; closeSheet(); };
+      $("#reset", sh).onclick = () => confirmSheet("לאפס את כל ההתקדמות?", "הכרטיסיות, הנושאים, הטיוטות והשיא יימחקו מהמכשיר הזה. אי אפשר לבטל את זה.", "איפוס", () => {
+        Object.assign(S, { known: {}, learned: {}, drafts: {}, checks: {}, best: 0, days: [], quizzes: 0 }); save(); go("home"); toast("ההתקדמות אופסה");
+      });
+      $("#close-set", sh).onclick = () => { closeSheet(); if (current === "home") go("home"); };
+    });
+  }
+
+  /* ================= TOPICS ================= */
+  SCREENS.topics = (root) => {
+    root.innerHTML = `<div class="inner"><div class="bigtitle"><h1>הדרך למבחן</h1><p>${DATA.topics.length} נושאים, לפי הסדר של דף החזרה</p></div>
+      <div class="path">${DATA.topics.map((t) => {
+        const cs = DATA.cards.filter((c) => c.t === t.id), k = cs.filter((c) => S.known[c.id] === true).length;
+        return `<button class="node${S.learned[t.id] ? " done" : ""}" data-t="${t.id}">
+          <span class="dot">${S.learned[t.id] ? ic("check") : t.n}</span>
+          <span class="t"><b>${esc(t.title)}</b><small>${esc(t.pages)}${t.id === "imp" ? ' <span class="flag">לבדוק עם המורה אם במבחן</span>' : ""}</small></span>
+          <span class="mini"><span class="bar"><span style="--w:${cs.length ? (k / cs.length) * 100 : 0}%"></span></span></span>
+        </button>`;
+      }).join("")}</div></div>`;
+    $$(".node", root).forEach((b) => (b.onclick = () => go("topic-" + b.dataset.t)));
+  };
+
+  SCREENS.topic = (root, o) => {
+    const t = T[o.topic] || DATA.topics[0];
+    S.lastTopic = t.id; save();
+    const idx = DATA.topics.indexOf(t), next = DATA.topics[idx + 1];
+    root.innerHTML = topbar(t.short, "topics") + `<div class="inner stack">
+      <div style="padding:4px 2px 0"><span class="chip">${esc(t.pages)}</span><h2 class="disp" style="font-size:1.75rem;margin-top:10px">${esc(t.title)}</h2></div>
+      <article class="card prose">${t.body}</article>
+      <div class="btnrow">
+        <button class="btn ghost" id="t-cards">${ic("cards")} כרטיסיות</button>
+        <button class="btn" id="t-quiz">${ic("quiz")} חידון על הנושא</button>
+      </div>
+      ${next ? `<button class="card continue" id="t-next"><span class="badge">${next.n}</span><span class="t"><small>הנושא הבא</small><b>${esc(next.title)}</b></span>${ic("fwd")}</button>` : ""}
+      <div class="learnedbar"><button class="toggle" id="t-learned" aria-pressed="${!!S.learned[t.id]}"><span class="box">${ic("check")}</span><span>${S.learned[t.id] ? "למדתי את הנושא" : "סמן שלמדתי את הנושא"}</span></button></div>
+    </div>`;
+    wireBack(root);
+    $("#t-cards").onclick = () => go("cards", { topic: t.id });
+    $("#t-quiz").onclick = () => go("quiz", { topic: t.id, autostart: true });
+    if (next) $("#t-next").onclick = () => go("topic-" + next.id);
+    $("#t-learned").onclick = (e) => {
+      const b = e.currentTarget, v = !S.learned[t.id]; S.learned[t.id] = v; studied();
+      b.setAttribute("aria-pressed", v); b.lastElementChild.textContent = v ? "למדתי את הנושא" : "סמן שלמדתי את הנושא";
+      if (v) { buzz(15); toast("האור שלך עלה ל-" + progress() + "%"); }
+    };
+  };
+
+  /* ================= PRACTICE HUB ================= */
+  SCREENS.practice = (root) => {
+    const known = DATA.cards.filter((c) => S.known[c.id] === true).length;
+    const openDone = DATA.open.filter((o) => (S.checks[o.id] || []).some(Boolean)).length;
+    root.innerHTML = `<div class="inner"><div class="bigtitle"><h1>תרגול</h1><p>בחר איך לתרגל. הכול נשמר במכשיר.</p></div>
+      <div class="stack">
+        <div class="modes">
+          ${modeBtn("quick", "zap", "תרגול מהיר", "5 שאלות אקראיות")}
+          ${modeBtn("cards", "cards", "כרטיסיות", `${known}/${DATA.cards.length} ידועות · החלקה`)}
+          ${modeBtn("quiz", "quiz", "חידון אמריקאי", `${DATA.mcq.length} שאלות עם הסברים`)}
+          ${modeBtn("match", "link", "משחק התאמה", `${DATA.match.length} משחקים`)}
+        </div>
+        <button class="card continue" data-mode="open"><span class="badge">${ic("pen")}</span><span class="t"><small>${openDone}/${DATA.open.length} נבדקו · תשובות לדוגמה</small><b>שאלות פתוחות מדף החזרה</b></span>${ic("fwd")}</button>
+        <div class="card"><b>איך כותבים תשובה פתוחה לציון מלא</b>
+          <ul class="list" style="margin-top:6px">
+            <li><span><b>מציגים</b> מי ההוגה ומה הרעיון, במשפט אחד</span></li>
+            <li><span><b>מסבירים</b> במילים שלך, עם המושגים מהשיעור</span></li>
+            <li><span><b>מקשרים</b> למצב בצרפת: למה זה סותר או דורש שינוי</span></li>
+            <li><span>כשכתוב <b>״הצג 2״</b> כותבים בדיוק 2, ממוספרים</span></li>
+          </ul></div>
+      </div></div>`;
+    $$("[data-mode]", root).forEach((b) => (b.onclick = () => b.dataset.mode === "quick" ? go("quiz", { quick: true }) : go(b.dataset.mode)));
+  };
+
+  const topicSeg = (sel, id) => `<div class="seg" role="group" aria-label="נושא" id="${id}"><button data-v="all" aria-pressed="${sel === "all"}">הכול</button>${DATA.topics.map((t) => `<button data-v="${t.id}" aria-pressed="${sel === t.id}">${esc(t.short)}</button>`).join("")}</div>`;
+  function wireSeg(el, cb) { $$("button", el).forEach((b) => (b.onclick = () => { $$("button", el).forEach((x) => x.setAttribute("aria-pressed", x === b)); cb(b.dataset.v); })); const on = $('[aria-pressed="true"]', el); on && on.scrollIntoView({ inline: "center", block: "nearest" }); }
+
+  /* ================= FLASHCARDS ================= */
+  SCREENS.cards = (root, o) => {
+    let topic = o.topic || "all", weak = false, deck = [], i = 0;
+    root.innerHTML = topbar("כרטיסיות", PARENT.cards, `<button class="iconbtn" id="c-shuf" aria-label="ערבב">${ic("shuffle")}</button>`) +
+      `<div class="inner stack">${topicSeg(topic, "c-seg")}
+       <button class="toggle" id="c-weak" aria-pressed="false" style="padding:0 2px"><span class="box">${ic("check")}</span><span>רק מה שעוד לא ידעתי</span></button>
+       <div id="c-stage"></div></div>`;
+    wireBack(root);
+    const build = (mix) => { deck = DATA.cards.filter((c) => (topic === "all" || c.t === topic) && (!weak || S.known[c.id] !== true)); if (mix) deck = shuffle(deck); i = 0; draw(); };
+    const draw = () => {
+      const st = $("#c-stage");
+      if (!deck.length) { st.innerHTML = `<div class="card empty"><span class="ico">${ic("star")}</span><b>${weak ? "ידעת את כל הכרטיסיות כאן" : "אין כרטיסיות בנושא הזה"}</b><span class="muted">${weak ? "בחר נושא אחר, או בטל את הסינון." : "בחר נושא אחר."}</span></div>`; return; }
+      if (i >= deck.length) {
+        const k = deck.filter((c) => S.known[c.id] === true).length;
+        if (k === deck.length) confetti();
+        st.innerHTML = `<div class="card result"><div class="score num">${k}/${deck.length}</div><p>כרטיסיות שידעת בסיבוב הזה</p>
+          <div class="btnrow"><button class="btn gold" id="c-again">סיבוב על מה שלא ידעתי</button><button class="btn ghost" id="c-all">שוב הכול</button></div></div>`;
+        $("#c-again").onclick = () => { weak = true; $("#c-weak").setAttribute("aria-pressed", "true"); build(true); };
+        $("#c-all").onclick = () => { weak = false; $("#c-weak").setAttribute("aria-pressed", "false"); build(true); };
+        return;
+      }
+      const c = deck[i];
+      st.innerHTML = `
+        <div class="deckmeta"><span>${esc(T[c.t].short)}</span><span class="num">${i + 1} / ${deck.length}</span></div>
+        <div class="bar" style="margin-bottom:14px"><span style="--w:${(i / deck.length) * 100}%"></span></div>
+        <div class="flash" id="c-card" tabindex="0" role="button" aria-label="כרטיסייה. לחץ כדי להפוך">
+          <div class="drag"><div class="inner3d">
+            <div class="face front"><span class="tag">שאלה</span><span class="q">${esc(c.q)}</span><span class="tap">${ic("flip")} הקש כדי לראות תשובה</span></div>
+            <div class="face back"><span class="tag">תשובה</span><span>${esc(c.a)}</span></div>
+          </div><span class="stamp yes">ידעתי</span><span class="stamp no">עוד לא</span></div>
+        </div>
+        <div class="btnrow" style="margin-top:16px"><button class="btn good" id="c-yes">${ic("check")} ידעתי</button><button class="btn bad" id="c-no">${ic("x")} עוד לא</button></div>
+        <p class="swipehint">אפשר גם להחליק: ימינה = ידעתי, שמאלה = עוד לא</p>`;
+      const card = $("#c-card"), drag = $(".drag", card), sy = $(".stamp.yes", card), sn = $(".stamp.no", card);
+      let sx = null, dx = 0, moved = false;
+      card.addEventListener("pointerdown", (e) => { sx = e.clientX; dx = 0; moved = false; card.classList.add("dragging"); card.setPointerCapture(e.pointerId); });
+      card.addEventListener("pointermove", (e) => { if (sx === null) return; dx = e.clientX - sx; if (Math.abs(dx) > 6) moved = true; drag.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; sy.style.opacity = Math.max(0, dx / 110); sn.style.opacity = Math.max(0, -dx / 110); });
+      const end = () => {
+        if (sx === null) return; card.classList.remove("dragging"); sx = null;
+        if (Math.abs(dx) > 100) { drag.style.transform = `translateX(${dx > 0 ? 600 : -600}px) rotate(${dx / 10}deg)`; setTimeout(() => mark(dx > 0), 180); }
+        else { drag.style.transform = ""; sy.style.opacity = sn.style.opacity = 0; if (!moved) card.classList.toggle("flipped"); }
+      };
+      card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+      card.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); card.classList.toggle("flipped"); } });
+      $("#c-yes").onclick = () => mark(true); $("#c-no").onclick = () => mark(false);
+    };
+    const mark = (k) => { S.known[deck[i].id] = k; studied(); buzz(k ? 12 : [8, 40, 8]); i++; draw(); };
+    const key = (e) => { if (e.target.matches("input,textarea")) return; if (e.key === "1") $("#c-yes") && $("#c-yes").click(); if (e.key === "2") $("#c-no") && $("#c-no").click(); };
+    document.addEventListener("keydown", key); cleanup.push(() => document.removeEventListener("keydown", key));
+    wireSeg($("#c-seg"), (v) => { topic = v; build(false); });
+    $("#c-weak").onclick = (e) => { weak = !weak; e.currentTarget.setAttribute("aria-pressed", weak); build(false); };
+    $("#c-shuf").onclick = () => { build(true); toast("הכרטיסיות עורבבו"); };
+    build(false);
+  };
+
+  /* ================= QUIZ ================= */
+  SCREENS.quiz = (root, o) => {
+    let topic = o.topic || "all", n = 10;
+    const setup = () => {
+      root.innerHTML = topbar("חידון", PARENT.quiz) + `<div class="inner stack">
+        <div class="card stack">
+          <div><b>על מה?</b></div>${topicSeg(topic, "q-seg")}
+          <div><b>כמה שאלות?</b></div>
+          <div class="seg" id="q-n" role="group" aria-label="מספר שאלות">${[[10, "10"], [20, "20"], [999, "כולן"]].map(([v, l]) => `<button data-v="${v}" aria-pressed="${n === v}">${l}</button>`).join("")}</div>
+          <button class="btn gold block" id="q-start">${ic("play")} התחל חידון</button>
+        </div>
+        <p class="muted" style="text-align:center;margin:0">שיא אישי: <b class="num">${S.best ? S.best + "%" : "עוד אין"}</b></p></div>`;
+      wireBack(root);
+      wireSeg($("#q-seg"), (v) => (topic = v));
+      wireSeg($("#q-n"), (v) => (n = +v));
+      $("#q-start").onclick = () => run(shuffle(DATA.mcq.filter((q) => topic === "all" || q.t === topic)).slice(0, n));
+    };
+    const run = (qs, label) => {
+      let i = 0, score = 0, st = 0, maxSt = 0; const wrong = [];
+      const draw = () => {
+        $$(".fbsheet").forEach((e) => e.remove());
+        if (i >= qs.length) return finish();
+        const q = qs[i], opts = shuffle(q.o.map((t, k) => ({ t, ok: k === 0 })));
+        root.innerHTML = topbar(label || "חידון", PARENT.quiz) + `<div class="inner">
+          <div class="qhead"><div class="bar"><span style="--w:${(i / qs.length) * 100}%"></span></div>
+            <span class="streak" title="רצף תשובות נכונות">${ic("flame")}<span class="num">${st}</span></span></div>
+          <div class="qtopic">${esc(T[q.t].short)} · שאלה ${i + 1} מתוך ${qs.length}</div>
+          <h2 class="qtext">${esc(q.q)}</h2>
+          <div class="opts">${opts.map((x, k) => `<button class="opt" data-k="${k}"><span class="k">${"אבגד"[k]}</span><span>${esc(x.t)}</span></button>`).join("")}</div>
+          <div style="height:180px"></div></div>`;
+        wireBack(root);
+        $$(".opt", root).forEach((b) => (b.onclick = () => {
+          const pick = opts[+b.dataset.k];
+          $$(".opt", root).forEach((x) => { x.disabled = true; if (opts[+x.dataset.k].ok) x.classList.add("right"); });
+          if (pick.ok) { score++; st++; maxSt = Math.max(maxSt, st); buzz(15); } else { b.classList.add("wrong"); wrong.push(q); st = 0; buzz([10, 60, 10]); }
+          $(".streak .num", root).textContent = st;
+          const fb = document.createElement("div");
+          fb.className = "fbsheet " + (pick.ok ? "good" : "bad");
+          fb.innerHTML = `<div class="in"><h3>${ic(pick.ok ? "check" : "x")}${pick.ok ? (st >= 3 ? `נכון! רצף של ${st}` : "נכון!") : "לא נכון"}</h3>
+            ${pick.ok ? "" : `<p><b>התשובה הנכונה:</b> ${esc(q.o[0])}</p>`}<p>${esc(q.e)}</p>
+            <button class="btn ${pick.ok ? "good" : "bad"} block" id="q-next">${i + 1 < qs.length ? "המשך" : "לתוצאות"}</button></div>`;
+          document.body.appendChild(fb);
+          $("#q-next").onclick = () => { i++; draw(); window.scrollTo(0, 0); };
+          $("#q-next").focus();
+        }));
+      };
+      const finish = () => {
+        const pct = Math.round((score / qs.length) * 100);
+        S.quizzes++; if (qs.length >= 10 && pct > S.best) S.best = pct; studied();
+        const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+        if (stars === 3) confetti();
+        root.innerHTML = topbar("תוצאה", PARENT.quiz) + `<div class="inner stack">
+          <div class="card result">
+            <div class="stars">${[1, 2, 3].map((k) => `<svg class="i ${k <= stars ? "on" : ""}" viewBox="0 0 24 24">${P.star}</svg>`).join("")}</div>
+            <div class="score num">${pct}%</div>
+            <p>${score} נכונות מתוך ${qs.length}${maxSt >= 3 ? ` · רצף הכי ארוך: ${maxSt}` : ""}</p>
+            <p class="muted">${pct >= 90 ? "מצוין. החומר הזה אצלך." : pct >= 70 ? "טוב מאוד. עבור על הטעויות למטה." : "כדאי לחזור לסיכום של הנושאים שבהם טעית."}</p>
+            <div class="btnrow">${wrong.length ? `<button class="btn gold" id="q-retry">תרגל את ${wrong.length} הטעויות</button>` : ""}<button class="btn ghost" id="q-new">חידון חדש</button></div>
+          </div>
+          ${wrong.length ? `<div class="card"><b>מה לחזור עליו</b><ul class="review" style="margin-top:10px">${wrong.map((q) => `<li><b>${esc(q.q)}</b><div class="ans">${ic("check")}<span>${esc(q.o[0])}</span></div><small class="muted">${esc(q.e)}</small></li>`).join("")}</ul></div>` : ""}</div>`;
+        wireBack(root);
+        if (wrong.length) $("#q-retry").onclick = () => run(shuffle(wrong), "חזרה על טעויות");
+        $("#q-new").onclick = setup;
+      };
+      draw();
+    };
+    cleanup.push(() => $$(".fbsheet").forEach((e) => e.remove()));
+    if (o.quick) run(shuffle(DATA.mcq.filter((q) => q.t !== "imp")).slice(0, 5), "תרגול מהיר");
+    else if (o.autostart) run(shuffle(DATA.mcq.filter((q) => q.t === topic)), "חידון: " + T[topic].short);
+    else setup();
+  };
+
+  /* ================= MATCH ================= */
+  SCREENS.match = (root) => {
+    let set = DATA.match[0];
+    const start = () => {
+      const pairs = set.pairs.map((p, k) => ({ k, a: p[0], b: p[1] }));
+      const L = shuffle(pairs), R = shuffle(pairs); let sel = null, done = 0, miss = 0; const t0 = Date.now();
+      root.innerHTML = topbar("משחק התאמה", PARENT.match, `<button class="iconbtn" id="m-re" aria-label="התחל מחדש">${ic("flip")}</button>`) + `<div class="inner stack">
+        <div class="seg" id="m-seg" role="group" aria-label="בחירת משחק">${DATA.match.map((m) => `<button data-v="${m.id}" aria-pressed="${m.id === set.id}">${esc(m.name)}</button>`).join("")}</div>
+        <div class="deckmeta"><span>לחץ על פריט, ואז על ההתאמה שלו</span><span>טעויות: <b class="num" id="m-miss">0</b></span></div>
+        <div class="match"><div class="col">${L.map((p) => `<button class="tile a" data-s="a" data-k="${p.k}">${esc(p.a)}</button>`).join("")}</div>
+        <div class="col">${R.map((p) => `<button class="tile" data-s="b" data-k="${p.k}">${esc(p.b)}</button>`).join("")}</div></div>
+        <div id="m-done"></div></div>`;
+      wireBack(root);
+      wireSeg($("#m-seg"), (v) => { set = DATA.match.find((m) => m.id === v); start(); });
+      $("#m-re").onclick = start;
+      $$(".tile", root).forEach((b) => (b.onclick = () => {
+        if (b.classList.contains("ok")) return;
+        if (!sel || sel.dataset.s === b.dataset.s) { if (sel) sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+        if (sel.dataset.k === b.dataset.k) {
+          [sel, b].forEach((x) => { x.classList.remove("sel"); x.classList.add("ok"); x.disabled = true; }); done++; buzz(12);
+          if (done === pairs.length) {
+            studied(); const sec = Math.round((Date.now() - t0) / 1000); if (miss === 0) confetti();
+            $("#m-done").innerHTML = `<div class="card result"><div class="score num">${sec}<small style="font-size:1.2rem"> שניות</small></div><p>${pairs.length} התאמות${miss ? ` עם ${miss} טעויות` : " בלי אף טעות"}</p><button class="btn gold" id="m-again">עוד סיבוב</button></div>`;
+            $("#m-again").onclick = start; $("#m-done").scrollIntoView({ behavior: reduce() ? "auto" : "smooth" });
+          }
+        } else {
+          miss++; $("#m-miss").textContent = miss; buzz([10, 60, 10]);
+          const a = sel; [a, b].forEach((x) => x.classList.add("no")); setTimeout(() => [a, b].forEach((x) => x.classList.remove("no", "sel")), 450);
+        }
+        sel = null;
+      }));
+    };
+    start();
+  };
+
+  /* ================= OPEN QUESTIONS ================= */
+  function openItem(q, i, o = {}) {
+    const ch = o.exam ? [] : S.checks[q.id] || [];
+    const done = ch.filter(Boolean).length >= Math.ceil(q.p.length * 0.6);
+    return `<details class="card oq${done ? " done" : ""}" data-id="${q.id}" ${o.open ? "open" : ""}>
+      <summary><span class="n">${o.exam ? i : done ? ic("check") : i}</span><b>${esc(q.q)}</b>${o.exam ? "" : ic("chev", "chev")}</summary>
+      <div class="body">
+        <label class="sr" for="ta-${o.exam ? "x" : ""}${q.id}">התשובה שלך</label>
+        <textarea id="ta-${o.exam ? "x" : ""}${q.id}" placeholder="כתוב כאן תשובה כמו במבחן. אחר כך השווה לתשובה לדוגמה.">${o.exam ? "" : esc(S.drafts[q.id] || "")}</textarea>
+        ${o.exam ? "" : `<button class="btn ghost reveal">הצג מה צריך להופיע</button>`}
+        <div class="answer" ${o.exam ? "hidden" : "hidden"}>
+          <p class="muted" style="margin:0 0 8px">סמן כל נקודה שכתבת:</p>
+          <ul class="points">${q.p.map((p, k) => `<li><button class="pt" data-k="${k}" aria-pressed="${!!ch[k]}"><span class="box">${ic("check")}</span><span>${esc(p)}</span></button></li>`).join("")}</ul>
+          <p class="muted pscore" style="margin:8px 0">כיסית <b class="num">${ch.filter(Boolean).length}</b> מתוך ${q.p.length}</p>
+          <div class="model"><h4>תשובה לדוגמה</h4>${esc(q.m)}</div>
+        </div>
+      </div></details>`;
+  }
+  function wireOpen(root, persist, onChange) {
+    $$(".oq", root).forEach((card) => {
+      const id = card.dataset.id, ta = $("textarea", card), ans = $(".answer", card), rv = $(".reveal", card);
+      if (rv) rv.onclick = () => { ans.hidden = !ans.hidden; rv.textContent = ans.hidden ? "הצג מה צריך להופיע" : "הסתר"; };
+      if (persist) ta.addEventListener("input", () => { S.drafts[id] = ta.value; save(); });
+      $$(".pt", card).forEach((b) => (b.onclick = () => {
+        b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+        const v = $$(".pt", card).map((x) => x.getAttribute("aria-pressed") === "true");
+        $(".pscore b", card).textContent = v.filter(Boolean).length;
+        if (persist) { S.checks[id] = v; studied(); }
+        onChange && onChange();
+      }));
+    });
+  }
+  SCREENS.open = (root) => {
+    let topic = "all";
+    const draw = () => {
+      const list = DATA.open.filter((q) => topic === "all" || q.t === topic);
+      root.innerHTML = topbar("שאלות פתוחות", PARENT.open) + `<div class="inner stack">${topicSeg(topic, "o-seg")}
+        <p class="muted" style="margin:0">${list.length} שאלות מדף החזרה. מה שכותבים נשמר אוטומטית.</p>
+        ${list.map((q, i) => openItem(q, i + 1)).join("")}</div>`;
+      wireBack(root); wireSeg($("#o-seg"), (v) => { topic = v; draw(); }); wireOpen(root, true);
+    };
+    draw();
+  };
+
+  /* ================= MOCK EXAM ================= */
+  let examTimer = null;
+  SCREENS.exam = (root) => {
+    root.innerHTML = `<div class="inner"><div class="bigtitle"><h1>מבחן דמה</h1><p>כמו ביום ראשון: עונים על הכול, ומגישים בסוף</p></div>
+      <div class="card stack">
+        <ul class="list">
+          <li><span>חלק א׳: 12 שאלות אמריקאיות</span><b class="num">60 נק׳</b></li>
+          <li><span>חלק ב׳: 3 שאלות פתוחות מנושאים שונים</span><b class="num">40 נק׳</b></li>
+          <li><span>זמן</span><b class="num">45 דק׳</b></li>
+        </ul>
+        <button class="toggle" id="e-tm" aria-pressed="true" style="padding:0"><span class="box">${ic("check")}</span><span>עם שעון</span></button>
+        <button class="btn gold block" id="e-start">${ic("play")} התחל מבחן</button>
+      </div>
+      <p class="muted" style="font-size:.88rem;margin-top:12px">הנושא ״אימפריאליזם״ לא נכלל, כי אין עליו חומר בדף החזרה.</p></div>`;
+    let timed = true;
+    $("#e-tm").onclick = (e) => { timed = !timed; e.currentTarget.setAttribute("aria-pressed", timed); };
+    $("#e-start").onclick = () => runExam(root, timed);
+  };
+  function runExam(root, timed) {
+    const mc = shuffle(DATA.mcq.filter((q) => q.t !== "imp")).slice(0, 12).map((q) => ({ q, opts: shuffle(q.o.map((t, k) => ({ t, ok: k === 0 }))) }));
+    const oq = []; const seen = new Set();
+    for (const q of shuffle(DATA.open.filter((q) => q.t !== "imp"))) { if (!seen.has(q.t)) { seen.add(q.t); oq.push(q); } if (oq.length === 3) break; }
+    root.innerHTML = topbar("מבחן דמה", "exam") + `<div class="inner stack">
+      <div class="examhead"><span>היסטוריה · נאורות וצרפת</span>${timed ? `<span class="clock" id="e-clock">${ic("clock")}<span class="num">45:00</span></span>` : ""}</div>
+      <div class="card"><h2 style="font-size:1.1rem;margin-bottom:12px">חלק א׳ · אמריקאיות (5 נק׳ לשאלה)</h2>
+        <div class="stack">${mc.map((x, i) => `<div class="emc" data-i="${i}"><div class="q">${i + 1}. ${esc(x.q.q)}</div>${x.opts.map((o, k) => `<label class="radio"><input type="radio" name="e${i}" value="${k}"><span>${esc(o.t)}</span></label>`).join("")}<div class="efb" hidden></div></div>`).join("")}</div></div>
+      <h2 style="font-size:1.1rem;margin:8px 2px 0">חלק ב׳ · פתוחות (כ-13 נק׳ לשאלה)</h2>
+      <div id="e-open" class="stack">${oq.map((q, i) => openItem(q, i + 1, { exam: true, open: true })).join("")}</div>
+      <button class="btn gold block" id="e-submit">הגש מבחן</button>
+      <div id="e-result"></div></div>`;
+    $("[data-back]", root).onclick = () => confirmSheet("לצאת מהמבחן?", "התשובות שכתבת במבחן הזה לא יישמרו.", "יציאה", () => go("exam", {}, true));
+    let submitted = false;
+    if (timed) {
+      const end = Date.now() + 45 * 60e3;
+      examTimer = setInterval(() => {
+        const left = Math.max(0, end - Date.now()), m = Math.floor(left / 6e4), s = Math.floor((left % 6e4) / 1e3);
+        const c = $("#e-clock"); if (c) { c.lastElementChild.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; c.classList.toggle("low", left < 5 * 60e3); }
+        if (left <= 0) { toast("הזמן נגמר. המבחן הוגש."); submit(); }
+      }, 1000);
+      cleanup.push(() => { clearInterval(examTimer); examTimer = null; });
+    }
+    const submit = () => {
+      if (submitted) return; submitted = true; clearInterval(examTimer);
+      let right = 0;
+      mc.forEach((x, i) => {
+        const pick = $(`input[name=e${i}]:checked`), k = pick ? +pick.value : -1, ok = k >= 0 && x.opts[k].ok;
+        if (ok) right++;
+        $$(`input[name=e${i}]`).forEach((r) => { r.disabled = true; const l = r.parentElement; if (x.opts[+r.value].ok) l.classList.add("right"); else if (+r.value === k) l.classList.add("wrong"); });
+        const fb = $(`.emc[data-i="${i}"] .efb`); fb.hidden = false;
+        fb.innerHTML = `<b class="${ok ? "good" : "bad"}">${ok ? "נכון" : k < 0 ? "לא ענית" : "לא נכון"}</b> · ${esc(x.q.e)}`;
+      });
+      $$("#e-open .answer").forEach((a) => (a.hidden = false));
+      $$("#e-open textarea").forEach((t) => (t.readOnly = true));
+      $("#e-submit").hidden = true;
+      const calc = () => {
+        let op = 0; $$("#e-open .oq").forEach((c) => { const b = $$(".pt", c); op += (b.filter((x) => x.getAttribute("aria-pressed") === "true").length / b.length) * (40 / 3); });
+        const total = Math.round(right * 5 + op);
+        $("#e-result").innerHTML = `<div class="card result"><p class="muted" style="margin:0">ציון משוער</p><div class="score num">${total}</div>
+          <p>אמריקאיות: <b class="num">${right}/12</b> (${right * 5} נק׳) · פתוחות: <b class="num">${Math.round(op)}</b>/40</p>
+          <p class="muted">בשאלות הפתוחות למעלה, סמן בכנות רק נקודות שבאמת כתבת. הציון מתעדכן מיד.</p>
+          <button class="btn gold" id="e-again">מבחן חדש</button></div>`;
+        $("#e-again").onclick = () => go("exam");
+        return total;
+      };
+      wireOpen($("#e-open"), false, calc);
+      calc(); studied();
+      $("#e-result").scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+    };
+    $("#e-submit").onclick = () => {
+      const missing = mc.filter((_, i) => !$(`input[name=e${i}]:checked`)).length;
+      if (missing) confirmSheet("להגיש את המבחן?", `יש ${missing} שאלות אמריקאיות בלי תשובה.`, "הגש בכל זאת", submit); else submit();
+    };
+  }
+
+  /* ================= onboarding ================= */
+  function onboard() {
+    const el = document.createElement("div"); el.className = "onboard"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    el.innerHTML = `<div class="in">
+      <div class="logo">${LOGO(96)}</div>
+      <h1>אור התבונה</h1>
+      <p>הכנה למבחן בהיסטוריה: הנאורות וצרפת ערב המהפכה. סיכומים, כרטיסיות, חידונים ומבחן דמה, מתוך החומר של הכיתה.</p>
+      <input id="ob-name" placeholder="איך קוראים לך?" maxlength="24" autocomplete="given-name" aria-label="השם שלך">
+      <button class="btn gold block" id="ob-go">יאללה, מתחילים</button>
+      <button class="skip" id="ob-skip">דלג</button></div>`;
+    document.body.appendChild(el);
+    const done = () => { S.name = $("#ob-name").value.trim(); S.onboarded = true; save(); el.remove(); go("home"); };
+    $("#ob-go").onclick = done; $("#ob-skip").onclick = done;
+    $("#ob-name").addEventListener("keydown", (e) => { if (e.key === "Enter") done(); });
+  }
+
+  /* ================= boot ================= */
+  if (window.__PWA && "serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
+  const h = location.hash.slice(1);
+  go(h || "home");
+  if (!S.onboarded) onboard();
+})();
+
+</script>
+</body>
+</html>
